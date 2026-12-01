@@ -8,11 +8,13 @@ const normalize = (c) => ({
   unreadCount: c.unreadCount,
 });
 
-export const getConversations = ({ lastMessageAt, lastId } = {}) =>
+export const getConversations = ({ lastMessageAt, lastId, search, type } = {}) =>
   api
     .get("/chat/conversations", {
       params: {
         limit: 20,
+        ...(search && { search }),
+        ...(type && { type }),
         ...(lastMessageAt && { lastMessageAt }),
         ...(lastId && { lastId }),
       },

@@ -27,19 +27,18 @@ export const setActiveRoomId = (id) => {
 export const applyMessageToConversations = (qc, payload, myId) => {
   const roomId = String(payload.roomId);
 
-  const cached = qc.getQueryData(["conversations"]);
-  const pages = cached?.pages ?? [];
-  const exists =
-    pages.length > 0 &&
-    pages.some((page) =>
+  const cachedQueries = qc.getQueriesData({ queryKey: ["conversations"] });
+  const exists = cachedQueries.some(([, cached]) =>
+    cached?.pages?.some((page) =>
       page.conversations.some((c) => String(c.roomId) === roomId),
-    );
+    ),
+  );
   if (!exists) {
     qc.invalidateQueries({ queryKey: ["conversations"] });
     return;
   }
 
-  qc.setQueryData(["conversations"], (old) => {
+  qc.setQueriesData({ queryKey: ["conversations"] }, (old) => {
     if (!old?.pages) return old;
 
     let movedConversation;
@@ -71,7 +70,7 @@ export const applyMessageToConversations = (qc, payload, myId) => {
 };
 
 export const markConversationRead = (qc, roomId) => {
-  qc.setQueryData(["conversations"], (old) => {
+  qc.setQueriesData({ queryKey: ["conversations"] }, (old) => {
     if (!old?.pages) return old;
     return {
       ...old,
@@ -157,12 +156,18 @@ export const useChatSocket = () => {
   }, [dispatch, userId, qc]);
 };
 
-export const useConversations = () => {
+export const useConversations = ({ search = "", type } = {}) => {
   const user = useSelector((state) => state.user);
+  const normalizedSearch = search.trim();
 
   return useInfiniteQuery({
-    queryKey: ["conversations"],
-    queryFn: ({ pageParam }) => getConversations(pageParam ?? undefined),
+    queryKey: ["conversations", { search: normalizedSearch, type: type ?? null }],
+    queryFn: ({ pageParam }) =>
+      getConversations({
+        ...(pageParam ?? {}),
+        ...(normalizedSearch && { search: normalizedSearch }),
+        ...(type && { type }),
+      }),
     initialPageParam: null,
     getNextPageParam: (lastPage) =>
       lastPage.hasMore ? lastPage.nextCursor ?? undefined : undefined,

@@ -31,6 +31,7 @@ import {
 import { uplaodAttachment } from "../api/api";
 import { IoCloseCircle } from "react-icons/io5";
 import { clearLoginMarker } from "../../../shared/utils/authStorage";
+import { useDebounce } from "../../../shared/hooks/useDebounce";
 
 const normalizeHistory = (res) => {
   const raw = res?.messages;
@@ -56,6 +57,9 @@ const NEAR_BOTTOM_DISTANCE = 120;
 function Chat() {
   const user = useSelector((state) => state.user);
   const isAdmin = user?.role?.toLowerCase() === "admin";
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 350);
+  const [tab, setTab] = useState("all");
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [showScrollDown, setShowScrollDown] = useState(false);
@@ -68,7 +72,6 @@ function Chat() {
 
   const TABS = [
     { value: "all", label: "All" },
-    { value: "unread", label: "Unread" },
     ...(!isAdmin ? [{ value: "admin", label: "Admin" }] : []),
     ...(isAdmin ? [{ value: "customer", label: "Customer" }] : []),
     ...(isAdmin ? [{ value: "seller", label: "Seller" }] : []),
@@ -76,7 +79,6 @@ function Chat() {
 
   const TAB_TEST = {
     all: () => true,
-    unread: (c) => c.unreadCount > 0,
     admin: (c) => c.otherUser?.role === "admin",
     customer: (c) => c.otherUser?.role === "customer",
     seller: (c) => c.otherUser?.role === "seller",
@@ -99,7 +101,10 @@ function Chat() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useConversations();
+  } = useConversations({
+    search: debouncedSearch,
+    type: tab === "all" ? undefined : tab === "admin" ? "admin" : tab,
+  });
   const inbox = inboxPages?.pages.flatMap((page) => page.conversations) ?? [];
   const active = inbox.find((c) => String(c.roomId) === id);
 
@@ -113,10 +118,7 @@ function Chat() {
     [notification],
   );
 
-  const [search, setSearch] = useState("");
-  const [tab, setTab] = useState("all");
-
-  const q = search.trim().toLowerCase();
+  const q = debouncedSearch.trim().toLowerCase();
   const visibleInbox = inbox.filter(
     (c) =>
       TAB_TEST[tab](c) && (!q || c.otherUser?.name?.toLowerCase().includes(q)),
