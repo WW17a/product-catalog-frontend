@@ -1,9 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useQueryClient } from "@tanstack/react-query";
 import { App, Button, Input, Skeleton } from "antd";
-import { MdArrowBack, MdOutlineChat, MdSearch } from "react-icons/md";
+import {
+  MdArrowBack,
+  MdKeyboardArrowDown,
+  MdOutlineChat,
+  MdSearch,
+} from "react-icons/md";
 import CustomTag from "../../../shared/components/customTag";
 import InboxItem from "../components/inboxItem";
 import ChatMessage from "../components/chatMessage";
@@ -20,14 +31,47 @@ import {
 import { uplaodAttachment } from "../api/api";
 import { IoCloseCircle } from "react-icons/io5";
 import { clearLoginMarker } from "../../../shared/utils/authStorage";
+import { useDebounce } from "../../../shared/hooks/useDebounce";
+
+const normalizeHistory = (res) => {
+  const raw = res?.messages;
+
+  if (Array.isArray(raw)) {
+    return {
+      messages: raw,
+      hasMore: Boolean(res?.hasMore),
+      nextCursor: res?.nextCursor ?? null,
+    };
+  }
+
+  return {
+    messages: Array.isArray(raw?.messages) ? raw.messages : [],
+    hasMore: Boolean(raw?.hasMore),
+    nextCursor: raw?.nextCursor ?? null,
+  };
+};
+
+const SHOW_SCROLL_BTN_DISTANCE = 200;
+const NEAR_BOTTOM_DISTANCE = 120;
 
 function Chat() {
   const user = useSelector((state) => state.user);
   const isAdmin = user?.role?.toLowerCase() === "admin";
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 350);
+  const [tab, setTab] = useState("all");
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [showScrollDown, setShowScrollDown] = useState(false);
+  const [newWhileUp, setNewWhileUp] = useState(0);
+  const nextCursorRef = useRef(null);
+  const loadingOlderRef = useRef(false);
+  const previusScrollRef = useRef(null);
+  const shouldScrollBottomRef = useRef(false);
+  const pendingSeenRef = useRef([]);
 
   const TABS = [
     { value: "all", label: "All" },
-    { value: "unread", label: "Unread" },
     ...(!isAdmin ? [{ value: "admin", label: "Admin" }] : []),
     ...(isAdmin ? [{ value: "customer", label: "Customer" }] : []),
     ...(isAdmin ? [{ value: "seller", label: "Seller" }] : []),
@@ -35,7 +79,6 @@ function Chat() {
 
   const TAB_TEST = {
     all: () => true,
-    unread: (c) => c.unreadCount > 0,
     admin: (c) => c.otherUser?.role === "admin",
     customer: (c) => c.otherUser?.role === "customer",
     seller: (c) => c.otherUser?.role === "seller",
@@ -52,17 +95,19 @@ function Chat() {
   const [loadingRoom, setLoadingRoom] = useState(false);
   const [otherTyping, setOtherTyping] = useState(false);
 
-  const { data: inbox = [], isLoading: inboxLoading } = useConversations();
+  const {
+    data: inboxPages,
+    isLoading: inboxLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useConversations({
+    search: debouncedSearch,
+    type: tab === "all" ? undefined : tab === "admin" ? "admin" : tab,
+  });
+  const inbox = inboxPages?.pages.flatMap((page) => page.conversations) ?? [];
   const active = inbox.find((c) => String(c.roomId) === id);
 
-  const [search, setSearch] = useState("");
-  const [tab, setTab] = useState("all");
-
-  const q = search.trim().toLowerCase();
-  const visibleInbox = inbox.filter(
-    (c) =>
-      TAB_TEST[tab](c) && (!q || c.otherUser?.name?.toLowerCase().includes(q)),
-  );
   const notifyError = useCallback(
     (title, err) =>
       notification.error({
@@ -73,26 +118,90 @@ function Chat() {
     [notification],
   );
 
+  const q = debouncedSearch.trim().toLowerCase();
+  const visibleInbox = inbox.filter(
+    (c) =>
+      TAB_TEST[tab](c) && (!q || c.otherUser?.name?.toLowerCase().includes(q)),
+  );
+  const handleInboxScroll = (event) => {
+    const element = event.currentTarget;
+    const atBottom =
+      element.scrollHeight - element.scrollTop - element.clientHeight <= 80;
+
+    if (atBottom && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage({ cancelRefetch: false });
+    }
+  };
+
+  const flushSeen = useCallback(() => {
+    const ids = pendingSeenRef.current;
+    pendingSeenRef.current = [];
+
+    Promise.all(
+      ids.map((messageId) => emit("mark_seen", { messageId }).catch(() => {})),
+    ).finally(() => {
+      markConversationRead(qc, id);
+      qc.invalidateQueries({ queryKey: ["chat-unread"] });
+    });
+  }, [id, qc]);
+
+  const scrollToBottom = useCallback(
+    (behavior = "smooth") => {
+      const container = messageScrollRef.current;
+      if (!container) return;
+
+      container.scrollTo({ top: container.scrollHeight, behavior });
+      setNewWhileUp(0);
+      setShowScrollDown(false);
+      flushSeen();
+    },
+    [flushSeen],
+  );
+
   useEffect(() => {
     if (!id) return;
 
     let cancelled = false;
+
     const join = () => {
       setLoadingRoom(true);
       setMessages([]);
 
+      setHasMore(false);
+      setLoadingOlder(false);
+      setShowScrollDown(false);
+      setNewWhileUp(0);
+      pendingSeenRef.current = [];
+      loadingOlderRef.current = false;
+      nextCursorRef.current = null;
+      previusScrollRef.current = null;
+
       return emit("join_room", { roomId: id })
         .then((res) => {
           if (cancelled) return;
-          setMessages(res.messages);
+
+          if (res?.success === false) {
+            throw new Error(res.message || "Unable to load messages");
+          }
+
+          const history = normalizeHistory(res);
+          setMessages(history.messages);
+          nextCursorRef.current = history.nextCursor;
+          setHasMore(history.hasMore);
+
+          shouldScrollBottomRef.current = true;
           markConversationRead(qc, id);
           qc.invalidateQueries({ queryKey: ["chat-unread"] });
         })
         .catch((err) => {
-          navigate(`${base}`);
-          !cancelled && notifyError("Unable to open chat", err);
+          if (cancelled) return;
+
+          navigate(base);
+          notifyError("Unable to open chat", err);
         })
-        .finally(() => !cancelled && setLoadingRoom(false));
+        .finally(() => {
+          if (!cancelled) setLoadingRoom(false);
+        });
     };
 
     join();
@@ -108,17 +217,47 @@ function Chat() {
     setActiveRoomId(id);
     return () => setActiveRoomId(null);
   }, [id]);
+
   useEffect(() => {
     if (!id) return;
 
     const onNew = (msg) => {
       if (String(msg.roomId) !== id) return;
+      const container = messageScrollRef.current;
+
+      const isNearBottom = container
+        ? container.scrollHeight -
+            container.scrollTop -
+            container.clientHeight <
+          NEAR_BOTTOM_DISTANCE
+        : true;
+
+      const isMine = String(msg.senderId) === String(user.id);
+
+      if (isNearBottom) {
+        shouldScrollBottomRef.current = true;
+      } else if (!isMine) {
+        setNewWhileUp((n) => n + 1);
+      }
+
       setMessages((prev) =>
-        prev.some((m) => m._id === msg._id) ? prev : [...prev, msg],
+        prev.some((m) => String(m._id) === String(msg._id))
+          ? prev
+          : [...prev, msg],
       );
       applyMessageToConversations(qc, msg, user.id);
-      if (String(msg.senderId) !== String(user.id)) {
-        emit("mark_seen", { messageId: msg._id }).catch(() => {});
+
+      if (!isMine) {
+        if (isNearBottom) {
+          emit("mark_seen", { messageId: msg._id })
+            .catch(() => {})
+            .finally(() => {
+              markConversationRead(qc, id);
+              qc.invalidateQueries({ queryKey: ["chat-unread"] });
+            });
+        } else {
+          pendingSeenRef.current.push(msg._id);
+        }
       }
     };
 
@@ -162,16 +301,6 @@ function Chat() {
     };
   }, [id, qc, user.id]);
 
-  useEffect(() => {
-    const messageContainer = messageScrollRef.current;
-    if (!messageContainer) return;
-
-    messageContainer.scrollTo({
-      top: messageContainer.scrollHeight,
-      behavior: "smooth",
-    });
-  }, [id, messages, otherTyping]);
-
   const handleSend = async ({ text, files = [] }) => {
     if (!text && files.length === 0) return;
     let attachment = null;
@@ -198,7 +327,111 @@ function Chat() {
       throw err;
     }
   };
+  const roomIdRef = useRef(id);
 
+  useEffect(() => {
+    roomIdRef.current = id;
+  }, [id]);
+
+  const loadOlderMessages = useCallback(async () => {
+    if (!id || !hasMore || loadingOlderRef.current || !nextCursorRef.current) {
+      return;
+    }
+
+    const container = messageScrollRef.current;
+
+    if (!container) return;
+
+    loadingOlderRef.current = true;
+    setLoadingOlder(true);
+    previusScrollRef.current = {
+      height: container.scrollHeight,
+      top: container.scrollTop,
+    };
+
+    try {
+      const res = await emit("load_older_messages", {
+        roomId: id,
+        before: nextCursorRef.current,
+      });
+
+      if (String(id) !== String(roomIdRef.current)) return;
+
+      if (res?.success === false) {
+        throw new Error(res.message || "Unable to load older messages");
+      }
+
+      const history = normalizeHistory(res);
+      const olderMessages = history.messages;
+
+      if (olderMessages.length === 0) {
+        previusScrollRef.current = null;
+        setHasMore(false);
+        return;
+      }
+
+      nextCursorRef.current = history.nextCursor;
+      setHasMore(history.hasMore);
+
+      setMessages((prev) => {
+        const existingIds = new Set(prev.map((m) => String(m._id)));
+
+        const uniqueOlder = olderMessages.filter(
+          (m) => !existingIds.has(String(m._id)),
+        );
+
+        return [...uniqueOlder, ...prev];
+      });
+    } catch (err) {
+      previusScrollRef.current = null;
+      notifyError("Unable to load older messages", err);
+    } finally {
+      loadingOlderRef.current = false;
+      setLoadingOlder(false);
+    }
+  }, [id, hasMore, notifyError]);
+
+  const handleMessageScroll = () => {
+    const container = messageScrollRef.current;
+
+    if (!container) return;
+
+    const distanceFromBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight;
+
+    setShowScrollDown(distanceFromBottom > SHOW_SCROLL_BTN_DISTANCE);
+
+    if (distanceFromBottom < NEAR_BOTTOM_DISTANCE) {
+      setNewWhileUp(0);
+      if (pendingSeenRef.current.length > 0) flushSeen();
+    }
+
+    if (container.scrollTop <= 50 && hasMore && !loadingOlderRef.current) {
+      loadOlderMessages();
+    }
+  };
+
+  useLayoutEffect(() => {
+    const container = messageScrollRef.current;
+
+    if (!container) return;
+
+    if (shouldScrollBottomRef.current) {
+      container.scrollTop = container.scrollHeight;
+      shouldScrollBottomRef.current = false;
+      return;
+    }
+
+    if (previusScrollRef.current) {
+      const { height, top } = previusScrollRef.current;
+
+      const heightDifference = container.scrollHeight - height;
+
+      container.scrollTop = top + heightDifference;
+
+      previusScrollRef.current = null;
+    }
+  }, [messages]);
   const handleTyping = () => {
     socket.emit("typing", { roomId: id, isTyping: true });
     clearTimeout(typingTimer.current);
@@ -253,7 +486,10 @@ function Chat() {
           </div>
         </div>
 
-        <div className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+        <div
+          onScroll={handleInboxScroll}
+          className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4"
+        >
           {inboxLoading && <Skeleton active />}
 
           {!inboxLoading && visibleInbox.length === 0 && (
@@ -286,6 +522,7 @@ function Chat() {
               />
             </div>
           ))}
+          {isFetchingNextPage && <Skeleton active />}
         </div>
       </aside>
 
@@ -329,35 +566,67 @@ function Chat() {
               </div>
             </header>
 
-            <div
-              ref={messageScrollRef}
-              className="theme-chat-background thin-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain bg-purple-50"
-            >
-              <div className="flex flex-col gap-5 p-4 sm:p-6">
-                {loadingRoom && <Skeleton active />}
-                {messages.map((m) => {
-                  const mine = String(m.senderId) === String(user.id);
-                  return (
-                    <ChatMessage
-                      key={m._id}
-                      mine={mine}
-                      message={{
-                        name: mine ? user.name : other?.name,
-                        role: mine ? undefined : other?.role,
-                        time: formatDate(m.createdAt),
-                        attachment: m.attachment,
-                        text: m.text,
-                        seen: m.seen,
-                      }}
-                    />
-                  );
-                })}
-                {otherTyping && (
-                  <p className="m-0 text-xs italic text-slate-500">
-                    {other?.name ?? "Someone"} is typing...
-                  </p>
-                )}
+            <div className="relative flex min-h-0 flex-1 flex-col">
+              <div
+                ref={messageScrollRef}
+                onScroll={handleMessageScroll}
+                className="theme-chat-background thin-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain bg-purple-50"
+              >
+                <div className="flex flex-col gap-5 p-4 sm:p-6">
+                  {loadingOlder && (
+                    <div className="flex justify-center py-2">
+                      <span className="text-xs text-slate-500">
+                        Loading older messages...
+                      </span>
+                    </div>
+                  )}
+
+                  {loadingRoom && <Skeleton active />}
+                  {!hasMore && messages.length > 0 && (
+                    <p className="m-0 text-center text-xs text-slate-400">
+                      No older messages
+                    </p>
+                  )}
+                  {messages.map((m) => {
+                    const mine = String(m.senderId) === String(user.id);
+                    return (
+                      <ChatMessage
+                        key={m._id}
+                        mine={mine}
+                        message={{
+                          name: mine ? user.name : other?.name,
+                          role: mine ? undefined : other?.role,
+                          time: formatDate(m.createdAt),
+                          attachment: m.attachment,
+                          text: m.text,
+                          seen: m.seen,
+                        }}
+                      />
+                    );
+                  })}
+                  {otherTyping && (
+                    <p className="m-0 text-xs italic text-slate-500">
+                      {other?.name ?? "Someone"} is typing...
+                    </p>
+                  )}
+                </div>
               </div>
+
+              {showScrollDown && (
+                <button
+                  type="button"
+                  onClick={() => scrollToBottom("smooth")}
+                  aria-label="Scroll to latest messages"
+                  className="absolute bottom-4 right-4 z-10 flex size-10 cursor-pointer items-center justify-center rounded-full border border-indigo-100 bg-white text-2xl text-indigo-700 shadow-lg transition hover:bg-indigo-50"
+                >
+                  <MdKeyboardArrowDown />
+                  {newWhileUp > 0 && (
+                    <span className="absolute -top-2 -right-1 flex min-w-5 items-center justify-center rounded-full bg-indigo-700 px-1 text-[11px] font-semibold leading-5 text-white">
+                      {newWhileUp > 99 ? "99+" : newWhileUp}
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
 
             <div className="theme-surface sticky bottom-0 z-10 shrink-0 border-t border-slate-200 bg-white">

@@ -1,7 +1,12 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { App, notification } from "antd";
 import { emit, socket } from "../../../shared/utils/socket";
 import { CHAT_BASE } from "../../../shared/utils/chatPath";
@@ -22,38 +27,61 @@ export const setActiveRoomId = (id) => {
 export const applyMessageToConversations = (qc, payload, myId) => {
   const roomId = String(payload.roomId);
 
-  const cached = qc.getQueryData(["conversations"]);
-  const exists =
-    Array.isArray(cached) && cached.some((c) => String(c.roomId) === roomId);
+  const cachedQueries = qc.getQueriesData({ queryKey: ["conversations"] });
+  const exists = cachedQueries.some(([, cached]) =>
+    cached?.pages?.some((page) =>
+      page.conversations.some((c) => String(c.roomId) === roomId),
+    ),
+  );
   if (!exists) {
     qc.invalidateQueries({ queryKey: ["conversations"] });
     return;
   }
 
-  qc.setQueryData(["conversations"], (old = []) => {
-    const idx = old.findIndex((c) => String(c.roomId) === roomId);
-    if (idx === -1) return old;
+  qc.setQueriesData({ queryKey: ["conversations"] }, (old) => {
+    if (!old?.pages) return old;
 
-    const conv = old[idx];
-    const isMine = String(payload.senderId) === String(myId);
-    const isOpen = activeRoomId === roomId;
+    let movedConversation;
+    const pages = old.pages.map((page) => ({
+      ...page,
+      conversations: page.conversations.filter((conv) => {
+        if (String(conv.roomId) !== roomId) return true;
 
-    const updated = {
-      ...conv,
-      lastMessage: payload.text || (payload.attachment ? "Attachment" : ""),
-      lastMessageAt: payload.createdAt,
-      unreadCount: isMine || isOpen ? 0 : (conv.unreadCount || 0) + 1,
+        const isMine = String(payload.senderId) === String(myId);
+        const isOpen = activeRoomId === roomId;
+        movedConversation = {
+          ...conv,
+          lastMessage: payload.text || (payload.attachment ? "Attachment" : ""),
+          lastMessageAt: payload.createdAt,
+          unreadCount: isMine || isOpen ? 0 : (conv.unreadCount || 0) + 1,
+        };
+        return false;
+      }),
+    }));
+
+    if (!movedConversation) return old;
+
+    pages[0] = {
+      ...pages[0],
+      conversations: [movedConversation, ...pages[0].conversations],
     };
-    return [updated, ...old.slice(0, idx), ...old.slice(idx + 1)];
+    return { ...old, pages };
   });
 };
 
 export const markConversationRead = (qc, roomId) => {
-  qc.setQueryData(["conversations"], (old = []) =>
-    old.map((c) =>
-      String(c.roomId) === String(roomId) ? { ...c, unreadCount: 0 } : c,
-    ),
-  );
+  qc.setQueriesData({ queryKey: ["conversations"] }, (old) => {
+    if (!old?.pages) return old;
+    return {
+      ...old,
+      pages: old.pages.map((page) => ({
+        ...page,
+        conversations: page.conversations.map((c) =>
+          String(c.roomId) === String(roomId) ? { ...c, unreadCount: 0 } : c,
+        ),
+      })),
+    };
+  });
 };
 
 export const useChatSocket = () => {
@@ -128,12 +156,21 @@ export const useChatSocket = () => {
   }, [dispatch, userId, qc]);
 };
 
-export const useConversations = () => {
+export const useConversations = ({ search = "", type } = {}) => {
   const user = useSelector((state) => state.user);
+  const normalizedSearch = search.trim();
 
-  return useQuery({
-    queryKey: ["conversations"],
-    queryFn: getConversations,
+  return useInfiniteQuery({
+    queryKey: ["conversations", { search: normalizedSearch, type: type ?? null }],
+    queryFn: ({ pageParam }) =>
+      getConversations({
+        ...(pageParam ?? {}),
+        ...(normalizedSearch && { search: normalizedSearch }),
+        ...(type && { type }),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) =>
+      lastPage.hasMore ? lastPage.nextCursor ?? undefined : undefined,
     enabled: hasLoginMarker() && !!user?.email,
     staleTime: 3 * 60 * 1000,
     refetchOnWindowFocus: false,
