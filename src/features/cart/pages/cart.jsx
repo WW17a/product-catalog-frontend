@@ -18,6 +18,8 @@ import {
   useDeleteCart,
   useDeleteItem,
   useEditItem,
+  useCheckProductAvailability,
+  useCartProducts,
   useGuestCartProducts,
 } from "../hooks/useCart";
 import Loader from "../../../shared/components/loader";
@@ -55,9 +57,24 @@ function CartPage() {
   const editItem = useEditItem();
   const deleteItem = useDeleteItem();
   const deleteCart = useDeleteCart();
+  const checkProductAvailability = useCheckProductAvailability();
   const navigate = useNavigate();
 
   const { data, isLoading, isError } = useCartQuery();
+  const cartProductIds = isLoggedIn
+    ? [
+        ...new Set(
+          (data?.cart?.items ?? [])
+            .map((item) => item.productId?._id ?? item.productId)
+            .filter(Boolean),
+        ),
+      ].sort()
+    : [];
+  const {
+    data: cartProducts = [],
+    isLoading: areCartProductsLoading,
+    isError: areCartProductsError,
+  } = useCartProducts(cartProductIds, isLoggedIn);
   const {
     data: guestProducts = [],
     isLoading: areGuestProductsLoading,
@@ -85,6 +102,18 @@ function CartPage() {
       });
     }
   }, [areGuestProductsError, isLoggedIn]);
+
+  useEffect(() => {
+    if (isLoggedIn && areCartProductsError) {
+      notification.error({
+        description: "Unable to check product stock",
+        pauseOnHover: true,
+        showProgress: true,
+        placement: "bottomRight",
+      });
+    }
+  }, [areCartProductsError, isLoggedIn]);
+
   const isBlockedRole = role === "admin" || role === "seller";
   if (isBlockedRole)
     return (
@@ -95,8 +124,12 @@ function CartPage() {
     );
 
   if (isLoggedIn && isLoading) return <Loader />;
+  if (isLoggedIn && areCartProductsLoading) return <Loader />;
   if (!isLoggedIn && areGuestProductsLoading) return <Loader />;
 
+  const cartProductsById = new Map(
+    cartProducts.map((product) => [product?._id, product]),
+  );
   const guestProductsById = new Map(
     guestProducts.map((product) => [product?._id, product]),
   );
@@ -104,14 +137,19 @@ function CartPage() {
   const items = isLoggedIn
     ? (data?.cart?.items ?? []).map((i) => ({
         id: i._id,
-        productId: i.productId?._id,
+        productId: i.productId?._id ?? i.productId,
         name: i.productId?.name,
         unitPrice: i.productId?.price ?? 0,
         sellerName: i.productId?.sellerId?.name ?? "Unknown Seller",
         size: i.size ?? null,
         quantity: Number(i.quantity ?? 0),
-        stock: Number(i.productId?.stock ?? 0),
-        inStock: Number(i.productId?.stock ?? 0) > 0,
+        stock: Number(
+          cartProductsById.get(i.productId?._id ?? i.productId)?.stock ?? 0,
+        ),
+        inStock:
+          Number(
+            cartProductsById.get(i.productId?._id ?? i.productId)?.stock ?? 0,
+          ) > 0,
         image: i.productId?.image?.url,
       }))
     : guestItems.flatMap((i) => {
@@ -140,11 +178,40 @@ function CartPage() {
 
   const unitCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
+  const productQuantities = items.reduce((quantities, item) => {
+    quantities.set(
+      item.productId,
+      (quantities.get(item.productId) ?? 0) + item.quantity,
+    );
+    return quantities;
+  }, new Map());
 
   const handleEditItem = (itemId, quantity) => {
     const item = items.find((cartItem) => cartItem.id === itemId);
 
     if (!item) return;
+
+    const currentProductQuantity =
+      productQuantities.get(item.productId) ?? 0;
+    const requestedProductQuantity = currentProductQuantity + quantity;
+
+    if (
+      quantity > 0 &&
+      requestedProductQuantity > item.stock
+    ) {
+      const remainingAvailable = Math.max(
+        0,
+        item.stock - currentProductQuantity,
+      );
+      notification.error({
+        title: "Insufficient stock",
+        description: `Only ${remainingAvailable} more ${remainingAvailable === 1 ? "item is" : "items are"} available for ${item.name}.`,
+        placement: "bottomRight",
+      });
+      return;
+    }
+
+    if (item.quantity + quantity < 1) return;
 
     if (isLoggedIn) {
       editItem.mutate({ item: item.id, quantity });
@@ -181,7 +248,7 @@ function CartPage() {
     else dispatch(clearCart());
   };
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (!items.length) {
       notification.warning({
         title: "Cart is empty",
@@ -189,25 +256,6 @@ function CartPage() {
         placement: "bottomRight",
         pauseOnHover: true,
         showProgress: true,
-      });
-      return;
-    }
-
-    const unavailableItems = items.filter(
-      (item) => item.stock <= 0 || item.quantity > item.stock,
-    );
-
-    if (unavailableItems.length > 0) {
-      notification.error({
-        title: "Insufficient stock",
-        description: unavailableItems
-          .map((item) =>
-            item.stock > 0
-              ? `${item.name}: only ${item.stock} items available`
-              : `${item.name} is out of stock`,
-          )
-          .join(". "),
-        placement: "bottomRight",
       });
       return;
     }
@@ -221,7 +269,77 @@ function CartPage() {
       return;
     }
 
-    navigate("/orders/new");
+    const productIds = [...new Set(items.map((item) => item.productId))];
+
+    try {
+      const products =
+        await checkProductAvailability.mutateAsync(productIds);
+      const productsById = new Map(
+        products.map((product) => [product._id, product]),
+      );
+      const quantityByProductId = items.reduce((quantities, item) => {
+        quantities.set(
+          item.productId,
+          (quantities.get(item.productId) ?? 0) + item.quantity,
+        );
+        return quantities;
+      }, new Map());
+
+      const unavailableItems = [...quantityByProductId].flatMap(
+        ([productId, quantity]) => {
+          const product = productsById.get(productId);
+          const cartItem = items.find((item) => item.productId === productId);
+          if (!product) {
+            return [
+              `${cartItem?.name ?? "Product"}: availability could not be verified`,
+            ];
+          }
+
+          const stock = Number(product.stock);
+          const reservedStock = Number(product.reservedStock);
+          if (
+            product.stock == null ||
+            product.reservedStock == null ||
+            !Number.isFinite(stock) ||
+            !Number.isFinite(reservedStock)
+          ) {
+            return [
+              `${product.name ?? cartItem?.name ?? "Product"}: availability could not be verified`,
+            ];
+          }
+
+          const availableStock = Math.max(0, stock - reservedStock);
+
+          return quantity > availableStock
+            ? [
+                availableStock > 0
+                  ? `${product.name}: only ${availableStock} available (${quantity} requested)`
+                  : `${product.name} is out of stock`,
+              ]
+            : [];
+        },
+      );
+
+      if (unavailableItems.length > 0) {
+        notification.error({
+          title: "Insufficient stock",
+          description: unavailableItems.join(". "),
+          placement: "bottomRight",
+        });
+        return;
+      }
+
+      navigate("/orders/new");
+    } catch (error) {
+      notification.error({
+        title: "Could not check product availability",
+        description:
+          error?.response?.data?.message ??
+          error?.message ??
+          "Please try again.",
+        placement: "bottomRight",
+      });
+    }
   };
   return (
     <div className="font-sans min-h-screen p-3 sm:p-4 md:p-6 max-w-7xl mx-auto">
@@ -266,6 +384,7 @@ function CartPage() {
                 sellerName={item.sellerName}
                 inStock={item.inStock}
                 stock={item.stock}
+                productQuantity={productQuantities.get(item.productId)}
                 unitPrice={item.unitPrice}
                 variant={item.size || "Default"}
                 note={" "}
@@ -351,10 +470,16 @@ function CartPage() {
 
           <CustomButton
             onClick={handleCheckout}
+            loading={checkProductAvailability.isPending}
+            disabled={checkProductAvailability.isPending}
             className="w-full! py-5! text-xs! sm:text-sm! bg-indigo-700! text-white! rounded-lg! hover:bg-indigo-800!"
             variant="solid"
             icon={<CiLock className="size-4" />}
-            text={`Proceed to checkout - ${money(subtotal)}`}
+            text={
+              checkProductAvailability.isPending
+                ? "Checking availability..."
+                : `Proceed to checkout - ${money(subtotal)}`
+            }
           />
 
           <div className="mt-5 flex flex-col gap-3">

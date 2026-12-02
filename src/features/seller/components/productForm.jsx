@@ -334,6 +334,16 @@ function ProductForm({ mode, product, onSubmit, isPending = false }) {
                 style={{ width: "100%" }}
               />
             </Form.Item>
+
+            {isEdit && (
+              <Form.Item label="Reserved stock" className="flex-1">
+                <InputNumber
+                  value={Number(product.reservedStock ?? 0)}
+                  disabled
+                  style={{ width: "100%" }}
+                />
+              </Form.Item>
+            )}
           </div>
 
           <Form.Item

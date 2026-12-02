@@ -118,3 +118,16 @@ export const useGuestCartProducts = () => {
     refetchOnWindowFocus: false,
   });
 };
+
+export const useCartProducts = (ids, enabled) =>
+  useQuery({
+    queryKey: ["cart-products", ids],
+    queryFn: ({ signal }) => getProductsByIds(ids, signal),
+    enabled: enabled && ids.length > 0,
+    refetchOnWindowFocus: false,
+  });
+
+export const useCheckProductAvailability = () =>
+  useMutation({
+    mutationFn: (productIds) => getProductsByIds(productIds),
+  });

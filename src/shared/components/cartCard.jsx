@@ -16,6 +16,7 @@ function CartItem({
   variant,
   inStock = true,
   stock,
+  productQuantity,
   note,
   unitPrice,
   quantity,
@@ -101,7 +102,11 @@ function CartItem({
                 <button
                   type="button"
                   aria-label="Increase quantity"
-                  disabled={quantity >= maxQuantity || stock <= quantity}
+                  disabled={
+                    quantity >= maxQuantity ||
+                    quantity >= stock ||
+                    (productQuantity ?? quantity) >= stock
+                  }
                   onClick={() => onQuantityChange(id, 1)}
                   className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-white text-base text-slate-700 shadow-sm transition-colors hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
