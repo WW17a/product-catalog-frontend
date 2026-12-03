@@ -1,9 +1,15 @@
 import { Button, Tag } from "antd";
-import { MdClose, MdDelete, MdOpenInNew, MdStar, MdVerified } from "react-icons/md";
+import { MdClose, MdDelete, MdStar, MdVerified } from "react-icons/md";
 import { money } from "../../../shared/utils/currency";
 import { FaEdit } from "react-icons/fa";
 
-function ProductView({ product, onClose, onEdit, onDelete, isDeleting = false }) {
+function ProductView({
+  product,
+  onClose,
+  onEdit,
+  onDelete,
+  isDeleting = false,
+}) {
   if (!product) {
     return (
       <aside className="rounded-2xl bg-white p-6 text-center text-xs text-slate-500 shadow-sm ring-1 ring-slate-100">
@@ -27,27 +33,26 @@ function ProductView({ product, onClose, onEdit, onDelete, isDeleting = false })
         >
           <MdClose />
         </button>
-
       </div>
 
-        <div className="mt-3 gap-3 flex justify-end items-end">
-          <Button
-            size="small"
-            type="text"
-            icon={<FaEdit className="size-4" />}
-            onClick={onEdit}
-            className=""
-          ></Button>
-          <Button
-            size="small"
-            danger
-            type="text"
-            icon={<MdDelete className="size-4" />}
-            loading={isDeleting}
-            onClick={onDelete}
-            className=""
-          ></Button>
-        </div>
+      <div className="mt-3 gap-3 flex justify-end items-end">
+        <Button
+          size="small"
+          type="text"
+          icon={<FaEdit className="size-4" />}
+          onClick={onEdit}
+          className=""
+        ></Button>
+        <Button
+          size="small"
+          danger
+          type="text"
+          icon={<MdDelete className="size-4" />}
+          loading={isDeleting}
+          onClick={onDelete}
+          className=""
+        ></Button>
+      </div>
       <div className="mt-4 flex gap-3">
         <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
           {product.image && (
@@ -77,7 +82,7 @@ function ProductView({ product, onClose, onEdit, onDelete, isDeleting = false })
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-indigo-100 ring-1 ring-indigo-100">
+      <div className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-indigo-100 ring-1 ring-indigo-100">
         <div className="bg-white p-3">
           <p className="m-0 text-[9px] font-semibold uppercase tracking-wider text-slate-500">
             Listing Price
@@ -101,6 +106,15 @@ function ProductView({ product, onClose, onEdit, onDelete, isDeleting = false })
           >
             {product.velocity}
           </p>
+        </div>
+        <div className="bg-white p-3">
+          <p className="m-0 text-[9px] font-semibold uppercase tracking-wider text-slate-500">
+            Reserved Stock
+          </p>
+          <p className="m-0 mt-1 text-lg font-bold text-slate-900">
+            {Number(product.reservedStock ?? 0)} units
+          </p>
+          <p className="m-0 text-[10px] text-slate-500">Read only</p>
         </div>
       </div>
 

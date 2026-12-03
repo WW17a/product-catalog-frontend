@@ -171,6 +171,11 @@ function ProductDetailCard({
               {product.stock} {product.stock === 1 ? "unit" : "units"}
             </StatTile>
 
+            <StatTile icon={<MdLayers size={20} />} label="Reserved stock">
+              {Number(product.reservedStock ?? 0)}{" "}
+              {Number(product.reservedStock ?? 0) === 1 ? "unit" : "units"}
+            </StatTile>
+
             <StatTile
               icon={<MdCategory size={20} />}
               label="Category"

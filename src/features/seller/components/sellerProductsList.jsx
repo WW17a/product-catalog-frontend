@@ -34,7 +34,7 @@ function SellerProductsList({
           PRICE (PKR)
         </span>
         <span className="w-32 text-right text-[11px] font-bold tracking-wider text-slate-500">
-          STOCK
+          STOCK / RESERVED
         </span>
       </div>
 

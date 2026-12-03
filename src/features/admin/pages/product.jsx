@@ -61,6 +61,7 @@ function normalizeProduct(product) {
   return {
     ...product,
     id: product._id,
+    reservedStock: Number(product.reservedStock ?? 0),
     sku: product.sku ?? product._id,
     seller:
       product.seller?.storeName ?? product.sellerId?.name ?? "Unknown seller",
@@ -244,6 +245,16 @@ function ProductCatalog() {
         </span>
       ),
     },
+    {
+      title: "RESERVED STOCK",
+      dataIndex: "reservedStock",
+      key: "reservedStock",
+      render: (reservedStock) => (
+        <span className="text-xs font-semibold text-slate-700">
+          {reservedStock}
+        </span>
+      ),
+    },
   ];
 
   return (
@@ -385,7 +396,7 @@ function ProductCatalog() {
             dataSource={products}
             loading={productsQuery.isLoading}
             pagination={false}
-            scroll={{ x: 520 }}
+            scroll={{ x: 640 }}
             rowSelection={{
               selectedRowKeys: selectedKeys,
               onChange: setSelectedKeys,

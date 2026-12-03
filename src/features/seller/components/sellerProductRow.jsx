@@ -82,6 +82,9 @@ function SellerProductRow({
             >
               {stockStatus.label}: {stock}
             </Tag>
+            <span className="text-[10px] text-slate-400">
+              Reserved: {Number(product.reservedStock ?? 0)}
+            </span>
           </div>
         </div>
       </div>
@@ -96,6 +99,9 @@ function SellerProductRow({
 
       <div className="hidden w-32 flex-col items-end gap-1 md:flex">
         <span className="text-sm font-bold text-slate-100">{stock}</span>
+        <span className="text-[10px] text-slate-400">
+          Reserved: {Number(product.reservedStock ?? 0)}
+        </span>
         <Tag
           className={`m-0 rounded-md border-0 px-2 py-0.5 text-[10px] font-bold ${stockStatus.className}`}
         >

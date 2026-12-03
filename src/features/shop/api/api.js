@@ -23,14 +23,11 @@ export const getProductsById = async (id, signal) => {
 };
 
 export const getProductsByIds = async (ids, signal) => {
-  let res = await api.get(
-    "/products/batch",
-    {
-      params: {
-        ids: ids.join(","),
-      },
+  let res = await api.get("/products/batch", {
+    params: {
+      ids: ids.join(","),
     },
-    { signal },
-  );
+    signal,
+  });
   return res.data.products;
 };
