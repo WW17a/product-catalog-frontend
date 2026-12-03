@@ -1,0 +1,31 @@
+name: Sync Repository to Second Account
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Push to second account
+        env:
+          TOKEN: ${{ secrets.DEPLOY }}
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+
+          git remote add destination "https://x-access-token:${TOKEN}@github.com/WW17a/product-catalog-frontend.git"
+
+          git push destination HEAD:main --force
