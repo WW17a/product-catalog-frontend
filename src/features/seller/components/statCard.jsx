@@ -34,7 +34,6 @@ function StatCard({
           </div>
         )}
       </div>
-
       <div className="mb-3 flex min-w-0 flex-nowrap items-baseline gap-x-2 gap-y-1 sm:mb-4">
         <Tooltip title={displayValue} mouseEnterDelay={0.2}>
           <div className="min-w-0 flex-1" tabIndex={0}>
