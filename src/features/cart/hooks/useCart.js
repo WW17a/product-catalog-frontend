@@ -78,7 +78,8 @@ const useCartMutation = (mutationFn) => {
         placement: "bottomRight",
       });
     },
-    onSuccess: async (result) => {
+    onSuccess: (result) => {
+      const hasUpdatedCart = Array.isArray(result?.cart?.items);
       const nextCartCount = Array.isArray(result?.cart?.items)
         ? result.cart.items.reduce(
             (total, item) => total + Number(item.quantity ?? 0),
@@ -88,13 +89,23 @@ const useCartMutation = (mutationFn) => {
           ? 0
           : undefined;
 
+      if (hasUpdatedCart) {
+        queryClient.setQueryData(["cart"], result);
+      } else if (mutationFn === deleteAllCart) {
+        queryClient.setQueryData(["cart"], (current) => ({
+          ...(current ?? {}),
+          success: true,
+          cart: { ...(current?.cart ?? {}), items: [] },
+        }));
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["cart"] });
+      }
+
       if (nextCartCount !== undefined) {
         queryClient.setQueryData(["currentUser"], (currentUser) =>
           currentUser ? { ...currentUser, cart: nextCartCount } : currentUser,
         );
       }
-
-      await queryClient.invalidateQueries({ queryKey: ["cart"] });
     },
   });
 };

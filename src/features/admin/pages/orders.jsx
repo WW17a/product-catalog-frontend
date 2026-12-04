@@ -170,8 +170,8 @@ function OrdersFulfillment() {
         Orders &amp; Fulfillment Management
       </h1>
       <p className="theme-muted m-0 mt-2 max-w-md text-xs">
-        Track customer orders across all sellers, manage refunds, and inspect
-        delivery statuses.
+        Track customer orders across all sellers and inspect fulfillment and
+        item statuses.
       </p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

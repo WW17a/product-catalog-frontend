@@ -226,7 +226,7 @@ function LandingPage() {
           </div>
 
           <Link
-            to="/categories"
+            to="/shop"
             className="flex shrink-0 items-center text-xs font-semibold text-indigo-700 hover:underline"
           >
             View All Categories <MdChevronRight className="text-base" />

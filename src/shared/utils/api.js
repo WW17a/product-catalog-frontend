@@ -14,6 +14,18 @@ const api = axios.create({
   },
 });
 
+let refreshPromise = null;
+
+const refreshTokenOnce = () => {
+  if (!refreshPromise) {
+    refreshPromise = refreshToken().finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
+};
+
 api.interceptors.request.use(
   (config) => {
     if (config.data instanceof FormData) {
@@ -44,7 +56,12 @@ api.interceptors.response.use(
     ) {
       originalRequest._retry = true;
 
-      const result = await refreshToken();
+      const result = await refreshTokenOnce();
+
+      if (!hasLoginMarker()) {
+        return Promise.reject(error);
+      }
+
       if (result.success) {
         return api(originalRequest);
       }

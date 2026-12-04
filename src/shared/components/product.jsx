@@ -8,6 +8,38 @@ import {
   MdVerified,
 } from "react-icons/md";
 
+const IMAGE_WIDTHS = [320, 480, 640, 800];
+
+const isCloudinaryUpload = (imageUrl) => {
+  try {
+    const url = new URL(imageUrl);
+    return (
+      (url.hostname === "cloudinary.com" ||
+        url.hostname.endsWith(".cloudinary.com")) &&
+      url.pathname.includes("/image/upload/")
+    );
+  } catch {
+    return false;
+  }
+};
+
+const getCloudinaryImageUrl = (imageUrl, width) => {
+  if (!imageUrl) return undefined;
+
+  try {
+    const url = new URL(imageUrl);
+    if (!isCloudinaryUpload(imageUrl)) return imageUrl;
+
+    url.pathname = url.pathname.replace(
+      "/image/upload/",
+      `/image/upload/f_auto,q_auto,w_${width},c_limit/`,
+    );
+    return url.toString();
+  } catch {
+    return imageUrl;
+  }
+};
+
 function ProductCard({
   id,
   to,
@@ -22,16 +54,24 @@ function ProductCard({
   sizes = [],
 }) {
   const [liked, setLiked] = useState(false);
+  const srcSet = isCloudinaryUpload(image)
+    ? IMAGE_WIDTHS.map(
+        (width) => `${getCloudinaryImageUrl(image, width)} ${width}w`,
+      ).join(", ")
+    : undefined;
 
   return (
     <div className="group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
       <div className="relative aspect-7/6 overflow-hidden bg-slate-100">
         <Link to={to} className="block h-full w-full">
           <img
-            src={image}
+            src={getCloudinaryImageUrl(image, 480)}
+            srcSet={srcSet}
+            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1279px) 25vw, 20vw"
             alt={name}
             loading="lazy"
-            className="h-full w-full object-fill transition-transform duration-500 group-hover:scale-105"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </Link>
 
