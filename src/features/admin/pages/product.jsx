@@ -98,6 +98,7 @@ function ProductCatalog() {
     queryKey: ["admin", "products", "summary"],
     queryFn: getAdminProductSummary,
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const productsQuery = useQuery({
     queryKey: [
@@ -123,12 +124,14 @@ function ProductCatalog() {
         ...(sortBy !== "newest" ? { sortBy } : {}),
       }),
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const inspectedQuery = useQuery({
     queryKey: ["admin", "product", inspectedId],
     queryFn: () => getAdminProductById(inspectedId),
     enabled: !!inspectedId,
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const deleteMutation = useMutation({
     mutationFn: deleteAdminProduct,

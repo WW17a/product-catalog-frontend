@@ -20,21 +20,25 @@ function AdminDashboard() {
     queryKey: ["admin", "dashboard", "summary"],
     queryFn: getDashboardSummary,
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const revenueQuery = useQuery({
     queryKey: ["admin", "dashboard", "revenue"],
     queryFn: getDashboardRevenue,
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const categoriesQuery = useQuery({
     queryKey: ["admin", "dashboard", "top-categories"],
     queryFn: getTopCategories,
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const ordersQuery = useQuery({
     queryKey: ["admin", "orders", { page: 1, limit: 10 }],
     queryFn: () => getAdminOrders({ page: 1, limit: 10 }),
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
 
   const summary = summaryQuery.data ?? {};

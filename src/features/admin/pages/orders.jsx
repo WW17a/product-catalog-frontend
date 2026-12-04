@@ -84,6 +84,7 @@ function OrdersFulfillment() {
     queryKey: ["admin", "orders", "summary"],
     queryFn: getAdminOrderSummary,
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const ordersQuery = useQuery({
     queryKey: ["admin", "orders", { page, keyword: debouncedKeyword, payment }],
@@ -95,6 +96,7 @@ function OrdersFulfillment() {
         ...(payment !== "all" ? { payment } : {}),
       }),
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
 
   const filter = (setter) => (value) => {

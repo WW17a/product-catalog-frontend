@@ -59,6 +59,7 @@ function OrderDetail() {
     queryFn: () => getAdminOrderById(orderId),
     enabled: !!orderId,
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const statusMutation = useMutation({
     mutationFn: updateAdminOrderItemStatus,

@@ -1,11 +1,10 @@
-import { Button, Tag } from "antd";
+import { Button, Tag, Pagination } from "antd";
 import {
   MdBlock,
   MdCheckCircle,
   MdClose,
   MdOutlineMessage,
   MdOutlineNoteAdd,
-  MdOutlinePlace,
   MdOutlineShoppingBag,
   MdVerified,
 } from "react-icons/md";
@@ -16,7 +15,15 @@ import { useStartChat } from "../../chat/hooks/useChat";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
-function CustomerInspector({ customer, onClose, onStatusChange, onNote }) {
+function CustomerInspector({
+  customer,
+  onClose,
+  onStatusChange,
+  onNote,
+  ordersPagination,
+  ordersPage,
+  onOrdersPageChange,
+}) {
   const startChat = useStartChat();
   const user = useSelector((state) => state.user);
   const navigate = useNavigate();
@@ -82,34 +89,12 @@ function CustomerInspector({ customer, onClose, onStatusChange, onNote }) {
 
       <div className="mt-5 flex items-center justify-between">
         <p className="m-0 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
-          <MdOutlinePlace className="text-sm" />
-          Default Shipping Address
-        </p>
-        <button
-          type="button"
-          className="cursor-pointer text-[11px] font-semibold text-indigo-600"
-        >
-          Edit
-        </button>
-      </div>
-      <div className="mt-2 rounded-xl bg-indigo-50/60 p-3 text-xs text-slate-700">
-        {customer.address.length === 0 && (
-          <p className="m-0 text-slate-500">No shipping address available.</p>
-        )}
-        {customer.address.map((line) => (
-          <p key={line} className="m-0">
-            {line}
-          </p>
-        ))}
-      </div>
-
-      <div className="mt-5 flex items-center justify-between">
-        <p className="m-0 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
           <MdOutlineShoppingBag className="text-sm" />
           Recent Orders ({customer.recent.length})
         </p>
       </div>
-      <div className="mt-2 flex flex-col gap-2">
+      <div className="mt-2 flex max-h-80 flex-col gap-2 overflow-y-auto pr-1">
+        {" "}
         {customer.recent.length === 0 && (
           <p className="m-0 text-[11px] text-slate-500">
             No recent orders to show.
@@ -137,7 +122,17 @@ function CustomerInspector({ customer, onClose, onStatusChange, onNote }) {
           </div>
         ))}
       </div>
-
+      {ordersPagination?.total > 10 && (
+        <Pagination
+          className="mt-3 flex justify-end"
+          current={ordersPage}
+          pageSize={10}
+          total={ordersPagination.total}
+          onChange={onOrdersPageChange}
+          showSizeChanger={false}
+          size="small"
+        />
+      )}
       <p className="m-0 mt-5 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
         Administrative Actions
       </p>
