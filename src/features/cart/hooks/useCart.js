@@ -8,7 +8,7 @@ import {
   getCart,
 } from "../api/cartApi";
 import { notification } from "antd";
-import { getProductsById, getProductsByIds } from "../../shop/api/api";
+import { getProductsByIds } from "../../shop/api/api";
 
 export const useCartQuery = () => {
   const user = useSelector((state) => state.user);
@@ -19,6 +19,7 @@ export const useCartQuery = () => {
     queryFn: ({ signal }) => getCart(signal),
     enabled: isCustomer,
     refetchOnWindowFocus: false,
+    staleTime: 3 * 60 * 1000,
   });
 };
 

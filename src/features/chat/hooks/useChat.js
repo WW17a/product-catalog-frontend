@@ -161,7 +161,10 @@ export const useConversations = ({ search = "", type } = {}) => {
   const normalizedSearch = search.trim();
 
   return useInfiniteQuery({
-    queryKey: ["conversations", { search: normalizedSearch, type: type ?? null }],
+    queryKey: [
+      "conversations",
+      { search: normalizedSearch, type: type ?? null },
+    ],
     queryFn: ({ pageParam }) =>
       getConversations({
         ...(pageParam ?? {}),
@@ -170,7 +173,7 @@ export const useConversations = ({ search = "", type } = {}) => {
       }),
     initialPageParam: null,
     getNextPageParam: (lastPage) =>
-      lastPage.hasMore ? lastPage.nextCursor ?? undefined : undefined,
+      lastPage.hasMore ? (lastPage.nextCursor ?? undefined) : undefined,
     enabled: hasLoginMarker() && !!user?.email,
     staleTime: 3 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -185,6 +188,7 @@ export const useUnreadCount = () => {
     queryFn: getUnreadCount,
     enabled: hasLoginMarker() && !!user?.email,
     refetchOnWindowFocus: false,
+    staleTime: 3 * 60 * 1000,
   });
 };
 

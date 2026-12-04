@@ -90,19 +90,44 @@ export const router = createBrowserRouter([
   },
   {
     path: "/",
-    element: <ShopLayout>{renderPage(LandingPage)}</ShopLayout>,
-  },
-  {
-    path: "/cart",
-    element: <ShopLayout>{renderPage(CartPage)}</ShopLayout>,
-  },
-  {
-    path: "/shop",
-    element: <ShopLayout>{renderPage(ExplorePage)}</ShopLayout>,
-  },
-  {
-    path: "/shop/:id",
-    element: <ShopLayout>{renderPage(ProductDetail)}</ShopLayout>,
+    element: <ShopLayout />,
+    children: [
+      { index: true, element: renderPage(LandingPage) },
+      { path: "cart", element: renderPage(CartPage) },
+      { path: "shop", element: renderPage(ExplorePage) },
+      { path: "shop/:id", element: renderPage(ProductDetail) },
+      {
+        path: "orders",
+        element: <ProtectedRoutes allowedRoles={["customer"]} />,
+        children: [
+          { path: "new", element: renderPage(NewOrder) },
+          { path: "myorders", element: renderPage(MyOrders) },
+        ],
+      },
+      {
+        path: "payment",
+        element: <ProtectedRoutes allowedRoles={["customer"]} />,
+        children: [
+          { path: "success", element: renderPage(PaymentSuccess) },
+          { path: "cancelled", element: renderPage(PaymentCancelled) },
+        ],
+      },
+      {
+        path: "profile",
+        element: <ProtectedRoutes allowedRoles={["customer"]} />,
+        children: [{ index: true, element: renderPage(CustomerProfile) }],
+      },
+      {
+        path: "chat",
+        element: (
+          <ProtectedRoutes allowedRoles={["admin", "seller", "customer"]} />
+        ),
+        children: [
+          { index: true, element: renderPage(Chat) },
+          { path: ":id", element: renderPage(Chat) },
+        ],
+      },
+    ],
   },
   {
     path: "/seller",
@@ -141,42 +166,6 @@ export const router = createBrowserRouter([
         element: renderPage(profile),
       },
       ...chatRoutes,
-    ],
-  },
-  {
-    path: "/orders",
-    element: (
-      <ProtectedRoutes allowedRoles={["customer"]}>
-        <ShopLayout />
-      </ProtectedRoutes>
-    ),
-    children: [
-      {
-        path: "new",
-        element: renderPage(NewOrder),
-      },
-      {
-        path: "myorders",
-        element: renderPage(MyOrders),
-      },
-    ],
-  },
-  {
-    path: "/payment",
-    element: (
-      <ProtectedRoutes allowedRoles={["customer"]}>
-        <ShopLayout />
-      </ProtectedRoutes>
-    ),
-    children: [
-      {
-        path: "success",
-        element: renderPage(PaymentSuccess),
-      },
-      {
-        path: "cancelled",
-        element: renderPage(PaymentCancelled),
-      },
     ],
   },
   {
@@ -232,38 +221,6 @@ export const router = createBrowserRouter([
         element: renderPage(Activity),
       },
       ...chatRoutes,
-    ],
-  },
-  {
-    path: "chat",
-    element: (
-      <ProtectedRoutes allowedRoles={["admin", "seller", "customer"]}>
-        <ShopLayout />
-      </ProtectedRoutes>
-    ),
-    children: [
-      {
-        path: "",
-        element: renderPage(Chat),
-      },
-      {
-        path: ":id",
-        element: renderPage(Chat),
-      },
-    ],
-  },
-  {
-    path: "profile",
-    element: (
-      <ProtectedRoutes allowedRoles={["customer"]}>
-        <ShopLayout />
-      </ProtectedRoutes>
-    ),
-    children: [
-      {
-        path: "",
-        element: renderPage(CustomerProfile),
-      },
     ],
   },
   {
