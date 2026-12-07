@@ -47,21 +47,18 @@ function AdminLayout() {
   const unreadCount = useUnreadCount();
 
   const { isDarkMode } = useTheme();
-  const handleLogout = async () => {
-    const res = await logout();
-    if (res.status === 200) {
-      clearLoginMarker();
-      dispatch(removeUser());
-      queryClient.removeQueries({ queryKey: ["currentUser"] });
-      queryClient.clear();
-      navigate("/");
-      notification.success({
-        title: "Logout successfully",
-        pauseOnHover: true,
-        showProgress: true,
-        placement: "bottomRight",
-      });
-    }
+  const handleLogout = () => {
+    clearLoginMarker();
+    dispatch(removeUser());
+    queryClient.clear();
+    navigate("/", { replace: true });
+    void logout().catch(() => {});
+    notification.success({
+      title: "Logout successfully",
+      pauseOnHover: true,
+      showProgress: true,
+      placement: "bottomRight",
+    });
   };
 
   const user = {
