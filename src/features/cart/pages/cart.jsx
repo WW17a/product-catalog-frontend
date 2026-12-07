@@ -135,23 +135,29 @@ function CartPage() {
   );
 
   const items = isLoggedIn
-    ? (data?.cart?.items ?? []).map((i) => ({
-        id: i._id,
-        productId: i.productId?._id ?? i.productId,
-        name: i.productId?.name,
-        unitPrice: i.productId?.price ?? 0,
-        sellerName: i.productId?.sellerId?.name ?? "Unknown Seller",
-        size: i.size ?? null,
-        quantity: Number(i.quantity ?? 0),
-        stock: Number(
-          cartProductsById.get(i.productId?._id ?? i.productId)?.stock ?? 0,
-        ),
-        inStock:
-          Number(
-            cartProductsById.get(i.productId?._id ?? i.productId)?.stock ?? 0,
-          ) > 0,
-        image: i.productId?.image?.url,
-      }))
+    ? (data?.cart?.items ?? []).map((i) => {
+        const productId = i.productId?._id ?? i.productId;
+        const product = cartProductsById.get(productId) ??
+          (typeof i.productId === "object" ? i.productId : {});
+        const stock = Number(product.stock ?? 0);
+
+        return {
+          id: i._id,
+          productId,
+          name: product.name,
+          unitPrice: product.price ?? 0,
+          sellerName:
+            product.seller?.storeName ||
+            product.seller?.name ||
+            product.sellerId?.name ||
+            "Unknown Seller",
+          size: i.size ?? null,
+          quantity: Number(i.quantity ?? 0),
+          stock,
+          inStock: stock > 0,
+          image: product.image?.url,
+        };
+      })
     : guestItems.flatMap((i) => {
         const product = guestProductsById.get(i.productId);
 
