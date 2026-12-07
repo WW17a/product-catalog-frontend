@@ -49,6 +49,7 @@ function SellerManagement() {
     queryKey: ["admin", "sellers", "summary"],
     queryFn: getAdminSellerSummary,
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const sellersQuery = useQuery({
     queryKey: ["admin", "sellers", { ...filters, search: debouncedSearch }],
@@ -61,6 +62,7 @@ function SellerManagement() {
         ...(filters.category !== "all" ? { category: filters.category } : {}),
       }),
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
 
   const updateFilters = (patch) =>

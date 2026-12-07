@@ -9,6 +9,7 @@ import {
   Select,
   Table,
   Tag,
+  Pagination,
 } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -37,6 +38,7 @@ const PAGE_SIZE = 10;
 function normalizeCustomer(customer, orders = []) {
   const firstOrder = orders[0];
   const address = firstOrder?.shippingAddress;
+
   return {
     ...customer,
     id: customer._id,
@@ -54,16 +56,14 @@ function normalizeCustomer(customer, orders = []) {
           [address.city, address.postalCode].filter(Boolean).join(", "),
         ].filter(Boolean)
       : [],
-    recent: orders.slice(0, 3).map((order) => ({
+    recent: orders.map((order) => ({
       id: order._id,
       meta: `${new Date(order.createdAt).toLocaleDateString()} • ${order.items?.length ?? 0} items`,
       amount: order.total,
       state: order.paymentStatus,
     })),
-    memo: "",
   };
 }
-
 function CustomerManagement() {
   const { notification } = App.useApp();
   const queryClient = useQueryClient();
@@ -74,6 +74,7 @@ function CustomerManagement() {
   });
   const [inspectedId, setInspectedId] = useState(null);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [ordersPage, setOrdersPage] = useState(1);
   const [form] = Form.useForm();
   const debouncedSearch = useDebounce(filters.search);
 
@@ -92,15 +93,21 @@ function CustomerManagement() {
         ...(filters.status !== "all" ? { status: filters.status } : {}),
       }),
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const selectedCustomer = (customersQuery.data?.customers ?? []).find(
     (customer) => customer._id === inspectedId,
   );
   const ordersQuery = useQuery({
-    queryKey: ["admin", "customer", inspectedId, "orders"],
-    queryFn: () => getAdminCustomerOrders(inspectedId),
+    queryKey: ["admin", "customer", inspectedId, "orders", ordersPage],
+    queryFn: () =>
+      getAdminCustomerOrders(inspectedId, {
+        page: ordersPage,
+        limit: 10,
+      }),
     enabled: !!inspectedId,
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
   const updateMutation = useMutation({
     mutationFn: ({ id, payload }) => updateAdminCustomer(id, payload),
@@ -127,7 +134,7 @@ function CustomerManagement() {
   });
 
   const customer = selectedCustomer
-    ? normalizeCustomer(selectedCustomer, ordersQuery.data ?? [])
+    ? normalizeCustomer(selectedCustomer, ordersQuery.data?.orders ?? [])
     : null;
   const summary = summaryQuery.data ?? {};
   const data = customersQuery.data ?? {};
@@ -284,7 +291,10 @@ function CustomerManagement() {
                 className=" [&_.ant-table-thead>tr>th]:text-[10px]! [&_.ant-table-thead>tr>th]:font-semibold! [&_.ant-table-thead>tr>th]:tracking-wider [&_.ant-table-tbody>tr.row-active>td]:bg-indigo-50! [&_.ant-table-tbody>tr.row-inactive>td]:bg-red-50/60! [&_.ant-table-thead>tr>th]:p-4!"
                 onRow={(item) => ({
                   className: `cursor-pointer ${item._id === inspectedId ? "row-active" : ""}`,
-                  onClick: () => setInspectedId(item._id),
+                  onClick: () => {
+                    setOrdersPage(1);
+                    setInspectedId(item._id);
+                  },
                 })}
                 pagination={{
                   current: pagination.page ?? filters.page,
@@ -304,7 +314,13 @@ function CustomerManagement() {
             customer={customer}
             onClose={() => setInspectedId(null)}
             onStatusChange={updateCustomer}
-            onNote={() => setPasswordOpen(true)}
+            onNote={() => {
+              form.resetFields();
+              setPasswordOpen(true);
+            }}
+            ordersPagination={ordersQuery.data?.pagination}
+            ordersPage={ordersPage}
+            onOrdersPageChange={setOrdersPage}
           />
         </div>
       </div>

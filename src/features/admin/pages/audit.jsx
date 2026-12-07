@@ -62,6 +62,7 @@ const Audit = () => {
         limit: PAGE_SIZE,
       }),
     refetchOnWindowFocus: false,
+    staleTime: 30 * 1000,
   });
 
   const logs = data?.logs ?? [];

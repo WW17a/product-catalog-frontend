@@ -92,9 +92,13 @@ export async function getAdminCustomerSummary() {
   return response.data.summary;
 }
 
-export async function getAdminCustomerOrders(id) {
-  const response = await api.get(`/admin/customers/${id}`);
-  return response.data.data;
+export async function getAdminCustomerOrders(id, params = {}) {
+  const response = await api.get(`/admin/customers/${id}`, { params });
+
+  return {
+    orders: response.data.data,
+    pagination: response.data.pagination,
+  };
 }
 
 export async function updateAdminCustomer(id, payload) {
