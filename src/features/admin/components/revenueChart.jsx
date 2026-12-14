@@ -119,7 +119,8 @@ function RevenueChart({
   const chartTicks =
     data.length <= 6
       ? data.map((item) => item.date)
-      : data.filter((_, index) => index % Math.ceil(data.length / 6) === 0)
+      : data
+          .filter((_, index) => index % Math.ceil(data.length / 6) === 0)
           .map((item) => item.date);
 
   return (

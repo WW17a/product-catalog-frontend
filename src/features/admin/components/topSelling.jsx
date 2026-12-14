@@ -30,6 +30,7 @@ function TopSelling({
 }) {
   return (
     <section
+      aria-labelledby="top-selling-heading"
       className={`rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 sm:p-6 ${className}`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -37,15 +38,27 @@ function TopSelling({
           <p className="m-0 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
             Catalog Performance
           </p>
-          <h2 className="m-0 mt-1 text-lg font-bold text-slate-900">
+          <h2
+            id="top-selling-heading"
+            className="m-0 mt-1 text-lg font-bold text-slate-900"
+          >
             Top Selling Categories
           </h2>
         </div>
-        <MdDonutLarge className="mt-1 text-xl text-slate-500" />
+        <MdDonutLarge
+          aria-hidden="true"
+          className="mt-1 text-xl text-slate-500"
+        />
       </div>
 
       {isLoading ? (
-        <p className="mt-6 text-sm text-slate-500">Loading categories...</p>
+        <p className="mt-6 text-sm text-slate-500" role="status">
+          Loading categories...
+        </p>
+      ) : categories.length === 0 ? (
+        <p className="mt-6 text-sm text-slate-500">
+          No category sales available.
+        </p>
       ) : (
         <ul className="m-0 mt-6 flex list-none flex-col gap-5 p-0">
           {categories.map((c) => (
