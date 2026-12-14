@@ -259,6 +259,7 @@ function CustomerManagement() {
               className="min-w-0 flex-1"
             />
             <Select
+              aria-label="Filter customers by status"
               variant="filled"
               value={filters.status}
               onChange={(status) => updateFilters({ status })}
@@ -267,7 +268,8 @@ function CustomerManagement() {
             />
             <Button
               type="text"
-              icon={<MdRefresh />}
+              aria-label="Reset customer filters"
+              icon={<MdRefresh aria-hidden="true" />}
               onClick={() => setFilters({ search: "", status: "all", page: 1 })}
             />
           </div>

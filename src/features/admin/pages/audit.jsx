@@ -147,6 +147,7 @@ const Audit = () => {
         ROLE_COLORS[role] ? (
           <Tag
             color={ROLE_COLORS[role]}
+            className={role === "Admin" ? "audit-admin-tag" : undefined}
             style={{ margin: 0, borderRadius: 999 }}
           >
             {role}

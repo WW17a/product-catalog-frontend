@@ -505,6 +505,8 @@ function Chat() {
               key={c.roomId}
               role="button"
               tabIndex={0}
+              aria-label={`Open conversation with ${c.otherUser?.name || "Unknown user"}`}
+              aria-current={String(c.roomId) === id ? "page" : undefined}
               onClick={() => navigate(`${base}/${c.roomId}`)}
               onKeyDown={(e) =>
                 e.key === "Enter" && navigate(`${base}/${c.roomId}`)

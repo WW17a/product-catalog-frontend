@@ -138,6 +138,7 @@ const Activity = () => {
         />
 
         <Select
+          aria-label="Filter activity logs by target"
           value={filters.target}
           onChange={handleTargetChange}
           options={TARGET_OPTIONS}
