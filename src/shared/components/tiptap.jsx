@@ -6,7 +6,12 @@ import Link from "@tiptap/extension-link";
 import { useEffect } from "react";
 import EditorToolbar from "./editorToolbar";
 
-export default function RichTextEditor({ value = "", onChange }) {
+export default function RichTextEditor({
+  value = "",
+  onChange,
+  id,
+  ariaLabel,
+}) {
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -46,6 +51,8 @@ export default function RichTextEditor({ value = "", onChange }) {
 
       <EditorContent
         editor={editor}
+        id={id}
+        aria-label={ariaLabel}
         className="
           min-h-[400px]
           p-6

@@ -115,14 +115,17 @@ function ExplorePage() {
       </Helmet>
       <div className="mb-4 mt-2 flex flex-col gap-3 p-2 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="m-0 text-xl font-semibold text-black sm:text-2xl">
+          <h1 className="m-0 text-xl font-semibold text-black sm:text-2xl">
             Explore Products
-          </h2>
+          </h1>
           <CustomTag
             text={`Showing ${total} items`}
             color="#EAEDFF"
             className="rounded-xl!"
           />
+          <span className="sr-only" role="status" aria-live="polite">
+            {isLoading ? "Loading products" : `Showing ${total} products`}
+          </span>
         </div>
         <div className="self-start sm:self-auto">
           <CustomTag
@@ -156,6 +159,8 @@ function ExplorePage() {
             <button
               type="button"
               onClick={() => setFiltersOpen(true)}
+              aria-expanded={filtersOpen}
+              aria-controls="shop-mobile-filter-drawer"
               className="theme-dark-control flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-violet-100 px-3 text-xs font-semibold text-slate-700 lg:hidden"
             >
               <MdFilterList className="text-base" />
@@ -169,6 +174,7 @@ function ExplorePage() {
               <span>Sort:</span>
             </div>
             <Select
+              aria-label="Sort products"
               value={filters.sortBy}
               variant="borderless"
               className="theme-sort-select w-32! sm:w-40!"
@@ -197,13 +203,14 @@ function ExplorePage() {
           )}
 
           {isError && (
-            <p className="py-16 text-center text-sm text-red-600">
+            <p role="alert" className="py-16 text-center text-sm text-red-600">
               Failed to load products. Please try again.
             </p>
           )}
 
           {!isLoading && !isError && products.length > 0 && (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+            <section aria-label="Product results" className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+              <h2 className="sr-only">Products</h2>
               {products.map((p) => (
                 <ProductCard
                   key={p._id}
@@ -219,11 +226,11 @@ function ExplorePage() {
                   sizes={p.sizes}
                 />
               ))}
-            </div>
+            </section>
           )}
 
           {!isLoading && !isError && products.length === 0 && (
-            <p className="theme-muted py-16 text-center text-sm">
+            <p role="status" className="theme-muted py-16 text-center text-sm">
               No products found.
             </p>
           )}
@@ -248,6 +255,7 @@ function ExplorePage() {
 
       <Drawer
         title="Filters"
+        id="shop-mobile-filter-drawer"
         placement="left"
         size={320}
         open={filtersOpen}

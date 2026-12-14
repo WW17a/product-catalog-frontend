@@ -85,6 +85,7 @@ function Chat() {
   };
   const { id } = useParams();
   const { pathname } = useLocation();
+  const isSellerPage = pathname.startsWith("/seller/");
   const base = pathname.split("/chat")[0] + "/chat";
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -442,12 +443,69 @@ function Chat() {
   };
 
   const other = active?.otherUser;
+  const renderConversation = (conversation) => {
+    const activeConversation = String(conversation.roomId) === id;
+    const inboxItem = (
+      <InboxItem
+        active={activeConversation}
+        name={conversation.otherUser?.name}
+        role={conversation.otherUser?.role}
+        unread={conversation.unreadCount || undefined}
+        lastMessage={conversation.lastMessage}
+        lastMessageAgo={
+          conversation.lastMessageAt && formatDate(conversation.lastMessageAt)
+        }
+      />
+    );
+
+    if (isSellerPage) {
+      return (
+        <li key={conversation.roomId}>
+          <Link
+            to={`${base}/${conversation.roomId}`}
+            aria-current={activeConversation ? "page" : undefined}
+            aria-label={`${conversation.otherUser?.name ?? "Conversation"}${
+              conversation.otherUser?.role
+                ? `, ${conversation.otherUser.role}`
+                : ""
+            }${
+              conversation.unreadCount
+                ? `, ${conversation.unreadCount} unread messages`
+                : ""
+            }`}
+            className="block text-inherit no-underline"
+          >
+            {inboxItem}
+          </Link>
+        </li>
+      );
+    }
+
+    return (
+      <div
+        key={conversation.roomId}
+        role="button"
+        tabIndex={0}
+        onClick={() => navigate(`${base}/${conversation.roomId}`)}
+        onKeyDown={(event) =>
+          event.key === "Enter" &&
+          navigate(`${base}/${conversation.roomId}`)
+        }
+        className="cursor-pointer"
+        aria-current={activeConversation ? "page" : undefined}
+      >
+        {inboxItem}
+      </div>
+    );
+  };
 
   return (
     <div
       className={`theme-page mx-auto flex w-full max-h-[100dvh] overflow-hidden overscroll-none bg-white font-sans ${"h-[calc(100dvh-4rem)]"}`}
     >
+      {isSellerPage && <h1 className="sr-only">Messages</h1>}
       <aside
+        aria-label={isSellerPage ? "Conversation inbox" : undefined}
         className={`min-h-0 w-full shrink-0 flex-col lg:flex lg:w-88 ${
           id ? "hidden" : "flex"
         }`}
@@ -458,6 +516,9 @@ function Chat() {
             size="large"
             variant="filled"
             placeholder="Search by name..."
+            aria-label={
+              isSellerPage ? "Search conversations by name" : undefined
+            }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             prefix={<MdSearch className="text-lg text-slate-500" />}
@@ -471,6 +532,7 @@ function Chat() {
                 <Button
                   key={t.value}
                   type="text"
+                  aria-pressed={isSellerPage ? tab === t.value : undefined}
                   onClick={() => setTab(t.value)}
                   className={`cursor-pointer rounded-xl px-3 py-0.5 text-xs font-medium transition-colors ${
                     tab === t.value
@@ -488,6 +550,9 @@ function Chat() {
 
         <div
           onScroll={handleInboxScroll}
+          role={isSellerPage ? "region" : undefined}
+          aria-label={isSellerPage ? "Conversation list" : undefined}
+          tabIndex={isSellerPage ? 0 : undefined}
           className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4"
         >
           {inboxLoading && <Skeleton active />}
@@ -514,16 +579,11 @@ function Chat() {
               className="cursor-pointer"
               aria-current={String(c.roomId) === id ? "page" : undefined}
             >
-              <InboxItem
-                active={String(c.roomId) === id}
-                name={c.otherUser?.name}
-                role={c.otherUser?.role}
-                unread={c.unreadCount || undefined}
-                lastMessage={c.lastMessage}
-                lastMessageAgo={c.lastMessageAt && formatDate(c.lastMessageAt)}
-              />
-            </div>
-          ))}
+              {visibleInbox.map(renderConversation)}
+            </ul>
+          ) : !isSellerPage ? (
+            visibleInbox.map(renderConversation)
+          ) : null}
           {isFetchingNextPage && <Skeleton active />}
         </div>
       </aside>
@@ -548,9 +608,15 @@ function Chat() {
               </div>
               <div className="flex justify-between items-center w-full ">
                 <div className="flex items-center gap-2 text-sm flex-1">
-                  <h4 className="m-0 font-semibold">
-                    {other?.name ?? "Conversation"}
-                  </h4>
+                  {isSellerPage ? (
+                    <h2 className="m-0 text-sm font-semibold">
+                      {other?.name ?? "Conversation"}
+                    </h2>
+                  ) : (
+                    <h4 className="m-0 font-semibold">
+                      {other?.name ?? "Conversation"}
+                    </h4>
+                  )}
                   {other?.role && (
                     <CustomTag
                       color={"#E0E7FF"}
@@ -561,6 +627,7 @@ function Chat() {
                 </div>
                 <Link
                   to={base}
+                  aria-label={isSellerPage ? "Back to inbox" : undefined}
                   className=" size-8 items-center justify-center rounded-lg text-xl text-slate-700 hover:bg-indigo-50 hidden lg:flex"
                 >
                   <IoCloseCircle />
@@ -572,6 +639,16 @@ function Chat() {
               <div
                 ref={messageScrollRef}
                 onScroll={handleMessageScroll}
+                role={isSellerPage ? "log" : undefined}
+                aria-label={
+                  isSellerPage
+                    ? `Conversation with ${other?.name ?? "user"}`
+                    : undefined
+                }
+                aria-busy={
+                  isSellerPage ? loadingOlder || loadingRoom : undefined
+                }
+                tabIndex={isSellerPage ? 0 : undefined}
                 className="theme-chat-background thin-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain bg-purple-50"
               >
                 <div className="flex flex-col gap-5 p-4 sm:p-6">
@@ -595,6 +672,7 @@ function Chat() {
                       <ChatMessage
                         key={m._id}
                         mine={mine}
+                        sellerAccessibility={isSellerPage}
                         message={{
                           name: mine ? user.name : other?.name,
                           role: mine ? undefined : other?.role,
@@ -632,7 +710,11 @@ function Chat() {
             </div>
 
             <div className="theme-surface sticky bottom-0 z-10 shrink-0 border-t border-slate-200 bg-white">
-              <ChatInput onSend={handleSend} onTyping={handleTyping} />
+              <ChatInput
+                onSend={handleSend}
+                onTyping={handleTyping}
+                sellerAccessibility={isSellerPage}
+              />
             </div>
           </>
         ) : (

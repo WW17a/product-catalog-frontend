@@ -9,7 +9,7 @@ function CategoryCard({ to, image, title, subtitle, itemCount }) {
       <div className="relative aspect-4/5 overflow-hidden bg-slate-100">
         <img
           src={image}
-          alt={title}
+          alt=""
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />

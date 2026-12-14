@@ -65,7 +65,17 @@ function SellerProducts() {
     setDetailId((current) => (current === product._id ? null : product._id));
   };
 
-  const closeDetail = () => setDetailId(null);
+  const closeDetail = () => {
+    const closedProductId = detailId;
+    setDetailId(null);
+    if (closedProductId) {
+      requestAnimationFrame(() =>
+        document
+          .getElementById(`seller-product-toggle-${closedProductId}`)
+          ?.focus(),
+      );
+    }
+  };
 
   const openDeleteModal = (product) => {
     setProductToDelete(product);
@@ -88,7 +98,7 @@ function SellerProducts() {
           placement: "bottomRight",
         });
 
-        if (detailId === productToDelete._id) closeDetail();
+        if (detailId === productToDelete._id) setDetailId(null);
         closeDeleteModal();
       },
       onError: (err) => {
@@ -135,9 +145,7 @@ function SellerProducts() {
           placement: "bottomRight",
         });
 
-        if (selectedProductIds.includes(detailId)) {
-          closeDetail();
-        }
+        if (selectedProductIds.includes(detailId)) setDetailId(null);
 
         setSelectedProductIds([]);
         setBulkDeleteModalOpen(false);

@@ -30,6 +30,7 @@ function Profile() {
   if (isError || !profile) {
     return (
       <Result
+        role="alert"
         status="error"
         title="Unable to load seller profile"
         extra={<Button onClick={() => refetch()}>Try Again</Button>}
@@ -142,6 +143,7 @@ function Profile() {
 
   return (
     <div className="min-h-screen w-full bg-[var(--bg)] p-4 text-[var(--text)] sm:p-6">
+      <h1 className="sr-only">Seller profile</h1>
       {/* Profile Header */}
       <section className="theme-panel my-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5 sm:p-6">
         <div className="flex min-w-0 items-center gap-4">

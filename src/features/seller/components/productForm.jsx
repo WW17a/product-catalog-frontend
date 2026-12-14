@@ -179,6 +179,7 @@ function ProductForm({ mode, product, onSubmit, isPending = false }) {
       <div className="flex items-center gap-3">
         <button
           type="button"
+          aria-label="Go to previous page"
           onClick={() => navigate(-1)}
           className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
         >
@@ -214,7 +215,15 @@ function ProductForm({ mode, product, onSubmit, isPending = false }) {
             label="Product Image"
             required={!isEdit}
             validateStatus={imageError ? "error" : ""}
-            help={imageError || ""}
+            help={
+              imageError ? (
+                <span id="product-image-error" role="alert" aria-live="polite">
+                  {imageError}
+                </span>
+              ) : (
+                ""
+              )
+            }
           >
             {isEdit && !imageFile && product.image?.url && (
               <div className="mb-3">
@@ -252,12 +261,24 @@ function ProductForm({ mode, product, onSubmit, isPending = false }) {
               className="product-image-upload"
             >
               {!imageFile && (
-                <div className="flex flex-col items-center gap-1 text-slate-400">
+                <button
+                  type="button"
+                  aria-label={
+                    isEdit
+                      ? "Upload replacement product image"
+                      : "Upload product image"
+                  }
+                  aria-invalid={Boolean(imageError)}
+                  aria-describedby={
+                    imageError ? "product-image-error" : undefined
+                  }
+                  className="flex h-full w-full flex-col items-center justify-center gap-1 bg-transparent text-slate-400 outline-none"
+                >
                   <MdCloudUpload size={22} />
                   <span className="text-[11px] font-medium">
                     {isEdit ? "Edit" : "Upload"}
                   </span>
-                </div>
+                </button>
               )}
             </Upload>
 
@@ -298,7 +319,7 @@ function ProductForm({ mode, product, onSubmit, isPending = false }) {
             rules={[productFieldRule("description")]}
             validateTrigger="onBlur"
           >
-            <RichTextEditor />
+            <RichTextEditor ariaLabel="Product description" />
           </Form.Item>
 
           <div className="flex flex-col md:flex-row gap-4">
@@ -340,6 +361,7 @@ function ProductForm({ mode, product, onSubmit, isPending = false }) {
                 <InputNumber
                   value={Number(product.reservedStock ?? 0)}
                   disabled
+                  aria-label="Reserved stock"
                   style={{ width: "100%" }}
                 />
               </Form.Item>

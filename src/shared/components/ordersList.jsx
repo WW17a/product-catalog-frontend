@@ -191,6 +191,7 @@ function OrderDetail({ order, onCancel, onRetry, isCancelling, isRetrying }) {
                     <Button
                       danger
                       size="small"
+                      aria-label={`Cancel ${item.name}`}
                       icon={<MdClose />}
                       loading={isCancelling}
                       onClick={() => onCancel(order._id, item._id)}

@@ -84,13 +84,14 @@ function ProductCard({
         <button
           type="button"
           aria-label={liked ? "Remove from favourites" : "Add to favourites"}
+          aria-pressed={liked}
           onClick={() => setLiked((v) => !v)}
           className="absolute right-2.5 top-2.5 flex size-7 cursor-pointer items-center justify-center rounded-full bg-white/90 text-sm text-slate-600 shadow-sm backdrop-blur transition-colors hover:text-red-500"
         >
           {liked ? (
-            <MdFavorite className="text-red-500" />
+            <MdFavorite aria-hidden="true" className="text-red-500" />
           ) : (
-            <MdFavoriteBorder />
+            <MdFavoriteBorder aria-hidden="true" />
           )}
         </button>
       </div>
@@ -98,7 +99,7 @@ function ProductCard({
       <div className="px-3.5 pb-3.5 pt-3">
         <p className="m-0 flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wider text-slate-500">
           {brand}
-          <MdVerified className="text-xs text-indigo-600" />
+          <MdVerified aria-hidden="true" className="text-xs text-indigo-600" />
         </p>
 
         <Link to={to}>
@@ -108,7 +109,7 @@ function ProductCard({
         </Link>
 
         <p className="m-0 mt-1 flex items-center gap-1 text-[11px] text-slate-500">
-          <MdStar className="text-xs text-amber-600" />
+          <MdStar aria-hidden="true" className="text-xs text-amber-600" />
           <span className="font-semibold text-slate-800">{rating}</span>
           <span>({reviews} reviews)</span>
         </p>
@@ -125,9 +126,10 @@ function ProductCard({
 
           <Link
             to={to}
+            aria-label={`View ${name}`}
             className="flex size-8 cursor-pointer items-center justify-center rounded-lg! bg-indigo-50! text-base! text-indigo-700! transition-colors! hover:bg-indigo-100!"
           >
-            <MdKeyboardDoubleArrowRight />
+            <MdKeyboardDoubleArrowRight aria-hidden="true" />
           </Link>
         </div>
       </div>
