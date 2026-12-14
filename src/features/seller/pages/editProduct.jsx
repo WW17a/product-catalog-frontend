@@ -58,7 +58,7 @@ function EditProduct() {
   if (isError) {
     return (
       <div className="max-w-3xl mx-auto w-full p-4">
-        <p className="text-red-400">
+        <p role="alert" className="text-red-400">
           Failed to load the product. Please try again.
         </p>
         <Button onClick={() => navigate("/seller/products")}>
@@ -71,7 +71,9 @@ function EditProduct() {
   if (!product) {
     return (
       <div className="max-w-3xl mx-auto w-full p-4">
-        <p className="text-slate-400">Product not found.</p>
+        <p role="alert" className="text-slate-400">
+          Product not found.
+        </p>
         <Button onClick={() => navigate("/seller/products")}>
           Back to Products
         </Button>

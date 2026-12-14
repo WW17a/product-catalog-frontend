@@ -36,11 +36,13 @@ const CustomerOrderFilters = ({ filters, onChange }) => {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1.5fr_1fr_1fr]">
       <div className="col-span-2 lg:col-span-1">
-        <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+        <label htmlFor="customer-order-search" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
           Search
         </label>
 
         <Input
+          id="customer-order-search"
+          aria-label="Search orders"
           allowClear
           size="large"
           variant="filled"
@@ -52,11 +54,13 @@ const CustomerOrderFilters = ({ filters, onChange }) => {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+        <label htmlFor="customer-payment-method" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
           Payment Method
         </label>
 
         <Select
+          id="customer-payment-method"
+          aria-label="Payment method"
           className="w-full"
           size="large"
           value={filters.paymentMethod}
@@ -66,11 +70,13 @@ const CustomerOrderFilters = ({ filters, onChange }) => {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+        <label htmlFor="customer-payment-status" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
           Payment Status
         </label>
 
         <Select
+          id="customer-payment-status"
+          aria-label="Payment status"
           className="w-full"
           size="large"
           value={filters.paymentStatus}

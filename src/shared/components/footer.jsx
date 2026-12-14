@@ -42,7 +42,7 @@ function Footer() {
   return (
     <footer className="bg-purple-50/60">
       <div className="mx-auto w-full max-w-7xl px-4 pb-8 pt-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+        <nav aria-label="Footer navigation" className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             <Link to="/" className="inline-flex items-center gap-2">
               <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-600 text-base text-white">
@@ -71,9 +71,9 @@ function Footer() {
 
           {LinkGroup.map((group) => (
             <div key={group.title}>
-              <h4 className="theme-heading m-0 text-sm font-semibold">
+              <h2 className="theme-heading m-0 text-sm font-semibold">
                 {group.title}
-              </h4>
+              </h2>
               <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
                 {group.links.map((l) => (
                   <li key={l.label}>
@@ -88,7 +88,7 @@ function Footer() {
               </ul>
             </div>
           ))}
-        </div>
+        </nav>
 
         <div className="mt-10 flex flex-col gap-4 rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-100 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">

@@ -64,6 +64,7 @@ function CartItem({
                 )}
                 <p className="m-0 mt-1.5 flex items-center gap-2 text-[11px] text-slate-600 sm:text-xs">
                   <span
+                    aria-hidden="true"
                     className={`size-2 shrink-0 rounded-full ${
                       inStock ? "bg-indigo-700" : "bg-red-500"
                     }`}
@@ -89,19 +90,19 @@ function CartItem({
               <div className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 p-1 ring-1 ring-indigo-100">
                 <button
                   type="button"
-                  aria-label="Decrease quantity"
+                  aria-label={`Decrease quantity of ${name}`}
                   disabled={quantity <= 1}
                   onClick={() => onQuantityChange(id, -1)}
                   className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-white text-base text-slate-700 shadow-sm transition-colors hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <MdRemove />
                 </button>
-                <span className="w-9 text-center text-sm font-semibold text-slate-900">
+                <span aria-live="polite" className="w-9 text-center text-sm font-semibold text-slate-900">
                   {quantity}
                 </span>
                 <button
                   type="button"
-                  aria-label="Increase quantity"
+                  aria-label={`Increase quantity of ${name}`}
                   disabled={
                     quantity >= maxQuantity ||
                     quantity >= stock ||
@@ -117,6 +118,7 @@ function CartItem({
               <div className="flex items-center gap-5 text-xs font-medium">
                 <button
                   type="button"
+                  aria-label={`Remove ${name} from cart`}
                   onClick={() => onRemove(id)}
                   className="flex cursor-pointer items-center gap-1.5 text-red-600 transition-colors hover:text-red-700"
                 >

@@ -22,12 +22,14 @@ function FilterSidebar({ filters, onChange }) {
   const handleReset = () => onChange(DEFAULT_FILTERS);
 
   return (
-    <aside className="theme-surface w-full max-w-xs rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+    <aside aria-label="Product filters" className="theme-surface w-full max-w-xs rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+      <h2 className="sr-only">Filter products</h2>
       <section>
-        <p className="m-0 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+        <h3 className="m-0 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
           Keywords
-        </p>
+        </h3>
         <Input
+          aria-label="Filter products by keyword"
           allowClear
           size="large"
           variant="filled"
@@ -56,6 +58,7 @@ function FilterSidebar({ filters, onChange }) {
               <li key={c.value}>
                 <button
                   type="button"
+                  aria-pressed={active}
                   onClick={() =>
                     onChange({ category: active ? null : c.value })
                   }
@@ -86,6 +89,8 @@ function FilterSidebar({ filters, onChange }) {
 
         <Slider
           range
+          ariaLabelForHandle={["Minimum price", "Maximum price"]}
+          ariaValueTextFormatterForHandle={(value) => `PKR ${value}`}
           min={PRICE_MIN}
           max={PRICE_MAX}
           value={[minPrice, maxPrice]}
@@ -105,6 +110,7 @@ function FilterSidebar({ filters, onChange }) {
 
         <div className="mt-3 flex items-center gap-2">
           <InputNumber
+            aria-label="Minimum price in PKR"
             min={PRICE_MIN}
             max={maxPrice}
             controls={false}
@@ -116,6 +122,7 @@ function FilterSidebar({ filters, onChange }) {
           />
           <span className="h-px w-4 shrink-0 bg-slate-300" />
           <InputNumber
+            aria-label="Maximum price in PKR"
             min={minPrice}
             max={PRICE_MAX}
             controls={false}
@@ -134,6 +141,7 @@ function FilterSidebar({ filters, onChange }) {
               <button
                 key={p.label}
                 type="button"
+                aria-pressed={active}
                 onClick={() => handlePreset(p)}
                 className={`cursor-pointer rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                   active

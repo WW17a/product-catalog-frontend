@@ -1,7 +1,7 @@
 import { MdDone, MdDoneAll, MdDownload } from "react-icons/md";
 import { initials } from "../../../shared/utils/initialsName";
 
-function ChatMessage({ message, mine = false }) {
+function ChatMessage({ message, mine = false, sellerAccessibility = false }) {
   const { name, role, time, text, avatar } = message;
   const imageUrl = message.attachment?.url;
   const downloadUrl = imageUrl?.replace("/upload/", "/upload/fl_attachment/");
@@ -59,7 +59,11 @@ function ChatMessage({ message, mine = false }) {
             <div className="relative mb-2 w-fit">
               <img
                 src={message.attachment.url}
-                alt="Chat attachment"
+                alt={
+                  sellerAccessibility
+                    ? `Image attachment from ${name}`
+                    : "Chat attachment"
+                }
                 className={`max-h-64 max-w-full rounded-lg border bg-white object-contain ${
                   mine ? "border-indigo-800" : "border-gray-200"
                 }`}
@@ -84,7 +88,21 @@ function ChatMessage({ message, mine = false }) {
 
           <div className="flex items-end justify-end">
             {mine &&
-              (message.seen ? (
+              (sellerAccessibility ? (
+                message.seen ? (
+                  <span role="img" aria-label="Seen">
+                    <MdDoneAll
+                      aria-hidden="true"
+                      color="#34B7F1"
+                      size={16}
+                    />
+                  </span>
+                ) : (
+                  <span role="img" aria-label="Sent">
+                    <MdDone aria-hidden="true" color="#8696A0" size={16} />
+                  </span>
+                )
+              ) : message.seen ? (
                 <MdDoneAll color="#34B7F1" size={16} />
               ) : (
                 <MdDone color="#8696A0" size={16} />

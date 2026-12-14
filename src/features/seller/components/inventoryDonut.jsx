@@ -19,9 +19,15 @@ function InventoryDonut({ data, isLoading }) {
         </p>
       </div>
 
-      <div className="relative mb-6 flex justify-center sm:mb-8">
+      <div
+        className="relative mb-6 flex justify-center sm:mb-8"
+        role="img"
+        aria-label={`Inventory availability: ${isLoading ? "loading" : `${healthyStock?.percentage ?? 0}% healthy stock`}`}
+      >
         <Progress
           type="circle"
+          aria-label="Inventory availability"
+          aria-valuetext={`${isLoading ? "Loading" : `${healthyStock?.percentage ?? 0}% healthy stock`}`}
           percent={healthyStock?.percentage ?? 0}
           strokeColor="#818CF8"
           railColor="#334155"
@@ -40,7 +46,7 @@ function InventoryDonut({ data, isLoading }) {
         />
       </div>
 
-      <div className="mt-auto space-y-4">
+      <div className="mt-auto space-y-4" aria-live="polite" aria-busy={isLoading}>
         <div className="flex min-w-0 items-center justify-between gap-3 text-sm">
           <span className="flex min-w-0 items-center gap-2 font-medium text-slate-400">
             <span className="size-2.5 shrink-0 rounded-full bg-indigo-500"></span>{" "}
@@ -90,7 +96,6 @@ function TooltipValue({ value }) {
     <Tooltip title={value} mouseEnterDelay={0.2}>
       <span
         className="min-w-0 max-w-[52%] shrink-0 truncate text-right font-bold text-slate-200"
-        tabIndex={0}
       >
         {value}
       </span>

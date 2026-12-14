@@ -7,7 +7,7 @@ import {
   shortId,
 } from "../../features/orders/constant/constant";
 
-function OrderCard({ order, active, onSelect }) {
+function OrderCard({ order, active, onSelect, ariaPressed }) {
   const status = GetOrderStatus(order);
   const payment = PAYMENT_STATUS[order.paymentStatus];
   const first = order.items[0];
@@ -17,6 +17,7 @@ function OrderCard({ order, active, onSelect }) {
     <button
       type="button"
       onClick={onSelect}
+      aria-pressed={ariaPressed}
       className={`w-full cursor-pointer rounded-2xl border-l-4 bg-white p-4 text-left shadow-sm ring-1 transition ${
         active
           ? "border-indigo-700 ring-indigo-200"

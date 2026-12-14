@@ -36,10 +36,10 @@ function StatCard({
       </div>
       <div className="mb-3 flex min-w-0 flex-nowrap items-baseline gap-x-2 gap-y-1 sm:mb-4">
         <Tooltip title={displayValue} mouseEnterDelay={0.2}>
-          <div className="min-w-0 flex-1" tabIndex={0}>
-            <h2 className="m-0 truncate text-2xl font-bold leading-none text-slate-100 sm:text-[28px] lg:text-[32px]">
+          <div className="min-w-0 flex-1">
+            <p className="m-0 truncate text-2xl font-bold leading-none text-slate-100 sm:text-[28px] lg:text-[32px]">
               {displayValue}
-            </h2>
+            </p>
           </div>
         </Tooltip>
 

@@ -190,7 +190,8 @@ const NewOrder = () => {
   const isSubmitting = isCODPending || isStripePending;
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+    <section aria-label="Checkout" className="mx-auto min-h-screen w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+      <h1 className="sr-only">Checkout</h1>
       <header className="mb-6">
         <Title level={2} className="mb-1!">
           Checkout
@@ -262,7 +263,7 @@ const NewOrder = () => {
           </div>
         </Card>
       </div>
-    </main>
+    </section>
   );
 };
 

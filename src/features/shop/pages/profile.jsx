@@ -118,6 +118,7 @@ function CustomerProfile() {
 
   return (
     <div className="min-h-screen w-full bg-[#f7f5ff] p-4 sm:p-6">
+      <h1 className="sr-only">My profile</h1>
       <section className="bg-white my-5 rounded-2xl p-4 sm:p-6 font-sans flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 sm:gap-6">
         <div className="flex items-center gap-3 min-w-0">
           <div className="rounded-full h-12 w-12 sm:h-13 sm:w-13 text-sm font-semibold bg-gray-300 flex items-center justify-center shrink-0">
@@ -154,7 +155,7 @@ function CustomerProfile() {
         </div>
 
         <div className="bg-violet-50 rounded-lg p-4 text-center">
-          <h4 className="text-sm font-medium">Cart</h4>
+          <h3 className="text-sm font-medium">Cart</h3>
           <p className="font-semibold text-2xl sm:text-3xl">
             {user?.cart ?? 0}
           </p>

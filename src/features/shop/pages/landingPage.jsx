@@ -60,7 +60,7 @@ const featured = {
   price: "$68.00",
   batch: "Batch No. 04 — In Stock",
   image:
-    "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=1200&q=90",
+    "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=160&q=75",
   to: "/shop/nordic-ceramic-vase",
 };
 
@@ -69,37 +69,37 @@ const departments = [
     title: "Clothing",
     subtitle: "Everyday essentials",
     image:
-      "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=480&q=75",
   },
   {
     title: "Electronics",
     subtitle: "Smart technology",
     image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=480&q=75",
   },
   {
     title: "Beauty",
     subtitle: "Self-care essentials",
     image:
-      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=480&q=75",
   },
   {
     title: "Furniture",
     subtitle: "Thoughtful interiors",
     image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=480&q=75",
   },
   {
     title: "Sports",
     subtitle: "Move with purpose",
     image:
-      "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=480&q=75",
   },
   {
     title: "Toys",
     subtitle: "Play and discover",
     image:
-      "https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=1200&q=85",
+      "https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=480&q=75",
   },
 ];
 
@@ -206,8 +206,14 @@ function LandingPage() {
 
           <div className="relative overflow-hidden rounded-3xl shadow-xl shadow-indigo-100">
             <img
-              src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=90"
+              src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=960&q=80"
+              srcSet="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=960&q=80 960w, https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1280&q=80 1280w"
+              sizes="(max-width: 1023px) 100vw, 50vw"
               alt="Curated living room"
+              width="1200"
+              height="900"
+              loading="eager"
+              fetchPriority="high"
               className="aspect-4/3 w-full object-cover"
             />
 
@@ -297,11 +303,12 @@ function LandingPage() {
             </div>
 
             <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-              <div className="flex w-max gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100">
+              <div role="group" aria-label="Filter featured products by category" className="flex w-max gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100">
                 {filters.map((f) => (
                   <button
                     key={f.value}
                     type="button"
+                    aria-pressed={active === f.value}
                     onClick={() => setActive(f.value)}
                     className={`cursor-pointer whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[11px] font-medium transition-colors ${
                       active === f.value
@@ -317,13 +324,13 @@ function LandingPage() {
           </div>
 
           {isLoading && (
-            <p className="theme-muted py-16 text-center text-sm">
+            <p role="status" aria-live="polite" className="theme-muted py-16 text-center text-sm">
               Loading products...
             </p>
           )}
 
           {isError && (
-            <p className="py-16 text-center text-sm text-red-600">
+            <p role="alert" className="py-16 text-center text-sm text-red-600">
               Failed to load products. Please try again.
             </p>
           )}
@@ -367,7 +374,7 @@ function LandingPage() {
           )}
         </section>
 
-        <section className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-4 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <section aria-label="Marketplace benefits" className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-4 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
           {benefitCard.map((item) => (
             <CustomCard
               key={item.id}
@@ -378,7 +385,7 @@ function LandingPage() {
           ))}
         </section>
 
-        <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <section aria-label="Newsletter" className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="rounded-3xl bg-linear-to-br from-indigo-50 via-white to-purple-50 px-6 py-14 text-center shadow-xl shadow-indigo-100 ring-1 ring-indigo-100 sm:px-10">
             <p className="m-0 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
               Curated Dispatch
@@ -394,10 +401,16 @@ function LandingPage() {
             </p>
 
             <form className="mx-auto mt-8 flex w-full max-w-md items-center gap-2 rounded-xl bg-white p-1.5 shadow-md ring-1 ring-slate-100">
+              <label htmlFor="dispatch-email" className="sr-only">
+                Email address
+              </label>
               <input
+                id="dispatch-email"
+                name="email"
                 type="email"
                 placeholder="Enter your email address..."
-                aria-label="Email address"
+                autoComplete="email"
+                required
                 className="min-w-0 flex-1 bg-transparent px-3 text-xs text-slate-800 outline-none placeholder:text-slate-400"
               />
               <button
