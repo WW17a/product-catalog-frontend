@@ -565,25 +565,13 @@ function Chat() {
             </p>
           )}
 
-          {visibleInbox.map((c) => (
-            <div
-              key={c.roomId}
-              role="button"
-              tabIndex={0}
-              aria-label={`Open conversation with ${c.otherUser?.name || "Unknown user"}`}
-              aria-current={String(c.roomId) === id ? "page" : undefined}
-              onClick={() => navigate(`${base}/${c.roomId}`)}
-              onKeyDown={(e) =>
-                e.key === "Enter" && navigate(`${base}/${c.roomId}`)
-              }
-              className="cursor-pointer"
-              aria-current={String(c.roomId) === id ? "page" : undefined}
-            >
+          {isSellerPage ? (
+            <ul className="m-0 list-none p-0">
               {visibleInbox.map(renderConversation)}
             </ul>
-          ) : !isSellerPage ? (
+          ) : (
             visibleInbox.map(renderConversation)
-          ) : null}
+          )}
           {isFetchingNextPage && <Skeleton active />}
         </div>
       </aside>
