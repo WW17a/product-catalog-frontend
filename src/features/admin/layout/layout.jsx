@@ -225,6 +225,7 @@ function AdminLayout() {
           >
             <Link
               to="/admin/dashboard"
+              aria-label="Aura Marketplace dashboard"
               className="flex shrink-0 items-center gap-2"
             >
               <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-xl text-white">
@@ -268,10 +269,13 @@ function AdminLayout() {
             <div className="h-16 px-3 md:px-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 md:gap-3 shrink-0">
                 <button
+                  type="button"
+                  aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  aria-expanded={!collapsed}
                   onClick={() => setCollapsed(!collapsed)}
                   className="p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
                 >
-                  <MdMenuIcon size={20} />
+                  <MdMenuIcon size={20} aria-hidden="true" />
                 </button>
                 <span className="text-xs text-slate-500 hidden xl:block font-medium whitespace-nowrap">
                   Admin Console / Overview
@@ -295,7 +299,10 @@ function AdminLayout() {
 
               <div className="flex items-center gap-1.5 md:gap-3 shrink-0">
                 <ThemeToggle />
-                <Link to={"/admin/chat"}>
+                <Link
+                  to="/admin/chat"
+                  aria-label={`Open messages${unreadCount.data ? `, ${unreadCount.data} unread` : ""}`}
+                >
                   <Badge
                     count={unreadCount.data}
                     color="blue"
@@ -304,6 +311,7 @@ function AdminLayout() {
                   >
                     <MdNotificationsNone
                       size={22}
+                      aria-hidden="true"
                       className="text-slate-400 cursor-pointer hover:text-indigo-400 transition-colors"
                     />
                   </Badge>
@@ -316,6 +324,7 @@ function AdminLayout() {
                   <div className="flex items-center gap-2 cursor-pointer bg-slate-800 hover:bg-slate-700 px-1.5 py-1 rounded-full border border-slate-700 transition-colors">
                     <Avatar
                       src={user.avatar}
+                      alt={`${user.name} profile picture`}
                       size={28}
                       className="bg-indigo-600"
                     />

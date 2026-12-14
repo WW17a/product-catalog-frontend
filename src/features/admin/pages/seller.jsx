@@ -152,6 +152,7 @@ function SellerManagement() {
       render: (_, record) => (
         <Button
           type="text"
+          aria-label={`Start chat with ${record.storeName || record.name || "seller"}`}
           loading={startChat.isPending}
           onClick={() =>
             user
@@ -203,6 +204,7 @@ function SellerManagement() {
         />
         <Select
           variant="filled"
+          aria-label="Filter sellers by status"
           value={filters.status}
           onChange={(status) => updateFilters({ status })}
           options={STATUS_OPTIONS}
@@ -210,6 +212,7 @@ function SellerManagement() {
         />
         <Select
           variant="filled"
+          aria-label="Filter sellers by category"
           value={filters.category}
           onChange={(category) => updateFilters({ category })}
           options={[

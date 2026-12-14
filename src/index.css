@@ -725,4 +725,14 @@ body {
   ):focus-visible {
     outline: 2px solid Highlight !important;
   }
+.ant-tag.audit-admin-tag {
+  color: #6b21a8 !important;
+  background-color: #f3e8ff !important;
+  border-color: #e9d5ff !important;
+}
+
+[data-theme="dark"] .ant-tag.audit-admin-tag {
+  color: #e9d5ff !important;
+  background-color: #3b2455 !important;
+  border-color: #6b4a86 !important;
 }

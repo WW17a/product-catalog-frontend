@@ -144,8 +144,7 @@ const Activity = () => {
         />
 
         <Select
-          id={isSellerPage ? "seller-activity-target" : undefined}
-          aria-label={isSellerPage ? "Filter seller activity by target" : undefined}
+          aria-label="Filter activity logs by target"
           value={filters.target}
           onChange={handleTargetChange}
           options={TARGET_OPTIONS}

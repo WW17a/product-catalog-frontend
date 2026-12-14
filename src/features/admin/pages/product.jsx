@@ -317,6 +317,7 @@ function ProductCatalog() {
         <Input
           allowClear
           variant="filled"
+          aria-label="Search product names"
           placeholder="Search product names"
           value={keyword}
           onChange={(e) => changeFilter(setKeyword)(e.target.value)}
@@ -326,6 +327,7 @@ function ProductCatalog() {
 
         <Select
           variant="filled"
+          aria-label="Filter products by category"
           value={category}
           onChange={changeFilter(setCategory)}
           options={CATEGORY_OPTIONS}
@@ -333,6 +335,7 @@ function ProductCatalog() {
         />
         <Select
           variant="filled"
+          aria-label="Filter products by status"
           value={status}
           onChange={changeFilter(setStatus)}
           options={STATUS_OPTIONS}
@@ -340,6 +343,7 @@ function ProductCatalog() {
         />
         <Select
           variant="filled"
+          aria-label="Filter products by stock availability"
           value={inStock ? "in-stock" : "all"}
           onChange={(value) => changeFilter(setInStock)(value === "in-stock")}
           options={STOCK_OPTIONS}
@@ -347,6 +351,7 @@ function ProductCatalog() {
         />
         <Select
           variant="filled"
+          aria-label="Sort products"
           value={sortBy}
           onChange={changeFilter(setSortBy)}
           options={SORT_OPTIONS}

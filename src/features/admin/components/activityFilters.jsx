@@ -49,6 +49,7 @@ const ActivityFilters = ({ filters, onChange, onReset }) => {
       />
 
       <Select
+        aria-label="Filter activity by role"
         size="large"
         placeholder="All roles"
         value={filters.role}
@@ -58,6 +59,7 @@ const ActivityFilters = ({ filters, onChange, onReset }) => {
       />
 
       <Select
+        aria-label="Filter activity by target"
         size="large"
         placeholder="All targets"
         value={filters.target}

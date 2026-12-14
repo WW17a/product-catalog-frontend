@@ -565,11 +565,19 @@ function Chat() {
             </p>
           )}
 
-          {isSellerPage && visibleInbox.length > 0 ? (
-            <ul
-              role="list"
-              aria-label="Conversations"
-              className="m-0 list-none p-0"
+          {visibleInbox.map((c) => (
+            <div
+              key={c.roomId}
+              role="button"
+              tabIndex={0}
+              aria-label={`Open conversation with ${c.otherUser?.name || "Unknown user"}`}
+              aria-current={String(c.roomId) === id ? "page" : undefined}
+              onClick={() => navigate(`${base}/${c.roomId}`)}
+              onKeyDown={(e) =>
+                e.key === "Enter" && navigate(`${base}/${c.roomId}`)
+              }
+              className="cursor-pointer"
+              aria-current={String(c.roomId) === id ? "page" : undefined}
             >
               {visibleInbox.map(renderConversation)}
             </ul>
