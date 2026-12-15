@@ -241,10 +241,6 @@ function LandingPage() {
               <img
                 src={featured.image}
                 alt={featured.name}
-                width="48"
-                height="48"
-                loading="lazy"
-                decoding="async"
                 className="size-12 rounded-lg bg-slate-100 object-cover"
               />
               <div className="pr-4">
@@ -317,7 +313,11 @@ function LandingPage() {
             </div>
 
             <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-              <div role="group" aria-label="Filter featured products by category" className="flex w-max gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100">
+              <div
+                role="group"
+                aria-label="Filter featured products by category"
+                className="flex w-max gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100"
+              >
                 {filters.map((f) => (
                   <button
                     key={f.value}
@@ -338,7 +338,11 @@ function LandingPage() {
           </div>
 
           {isLoading && (
-            <p role="status" aria-live="polite" className="theme-muted py-16 text-center text-sm">
+            <p
+              role="status"
+              aria-live="polite"
+              className="theme-muted py-16 text-center text-sm"
+            >
               Loading products...
             </p>
           )}
@@ -388,7 +392,10 @@ function LandingPage() {
           )}
         </section>
 
-        <section aria-label="Marketplace benefits" className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-4 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+        <section
+          aria-label="Marketplace benefits"
+          className="mx-auto grid w-full max-w-7xl grid-cols-1 items-stretch gap-4 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8"
+        >
           {benefitCard.map((item) => (
             <CustomCard
               key={item.id}
@@ -399,7 +406,10 @@ function LandingPage() {
           ))}
         </section>
 
-        <section aria-label="Newsletter" className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <section
+          aria-label="Newsletter"
+          className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8"
+        >
           <div className="rounded-3xl bg-linear-to-br from-indigo-50 via-white to-purple-50 px-6 py-14 text-center shadow-xl shadow-indigo-100 ring-1 ring-indigo-100 sm:px-10">
             <p className="m-0 text-[10px] font-semibold uppercase tracking-wider text-slate-600">
               Curated Dispatch
