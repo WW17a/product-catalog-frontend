@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, App as AntdApp, theme } from "antd";
 
@@ -9,15 +9,22 @@ import {
   useSellerProductStats,
 } from "../hooks/useSellerProducts";
 
-import UpdateStockModal from "../components/updateStockModal";
-import DeleteConfirmationModal from "../components/deleteConfirmationModal";
 import SellerProductFilters from "../components/sellerProductFilters";
 import SellerProductPagination from "../components/sellerPagination";
-import ProductDetailCard from "../components/productDetailCard";
 
 import SellerProductsHeader from "../components/sellerProductsHeader";
 import SellerProductsStats from "../components/sellerProductsStats";
 import SellerProductsList from "../components/sellerProductsList";
+
+const UpdateStockModal = lazy(
+  () => import("../components/updateStockModal"),
+);
+const DeleteConfirmationModal = lazy(
+  () => import("../components/deleteConfirmationModal"),
+);
+const ProductDetailCard = lazy(
+  () => import("../components/productDetailCard"),
+);
 
 function SellerProducts() {
   const navigate = useNavigate();
@@ -217,40 +224,58 @@ function SellerProducts() {
           }
         />
 
-        <ProductDetailCard
-          product={detailProduct}
-          onClose={closeDetail}
-          onEdit={(product) => navigate(`/seller/products/edit/${product._id}`)}
-          onUpdateStock={handleOpenStockModal}
-          onDelete={openDeleteModal}
-        />
+        {detailProduct && (
+          <Suspense fallback={null}>
+            <ProductDetailCard
+              product={detailProduct}
+              onClose={closeDetail}
+              onEdit={(product) =>
+                navigate(`/seller/products/edit/${product._id}`)
+              }
+              onUpdateStock={handleOpenStockModal}
+              onDelete={openDeleteModal}
+            />
+          </Suspense>
+        )}
       </div>
 
-      <UpdateStockModal
-        open={stockModalOpen}
-        onClose={handleCloseStockModal}
-        product={selectedProduct}
-      />
+      {stockModalOpen && (
+        <Suspense fallback={null}>
+          <UpdateStockModal
+            open
+            onClose={handleCloseStockModal}
+            product={selectedProduct}
+          />
+        </Suspense>
+      )}
 
-      <DeleteConfirmationModal
-        open={deleteModalOpen}
-        onCancel={closeDeleteModal}
-        onConfirm={confirmDelete}
-        loading={isDeleting}
-        title="Delete product?"
-        confirmText="Delete"
-        description={`"${productToDelete?.name ?? ""}" will be permanently removed. This action cannot be undone.`}
-      />
+      {deleteModalOpen && (
+        <Suspense fallback={null}>
+          <DeleteConfirmationModal
+            open
+            onCancel={closeDeleteModal}
+            onConfirm={confirmDelete}
+            loading={isDeleting}
+            title="Delete product?"
+            confirmText="Delete"
+            description={`"${productToDelete?.name ?? ""}" will be permanently removed. This action cannot be undone.`}
+          />
+        </Suspense>
+      )}
 
-      <DeleteConfirmationModal
-        open={bulkDeleteModalOpen}
-        onCancel={() => setBulkDeleteModalOpen(false)}
-        onConfirm={confirmBulkDelete}
-        loading={isBulkDeleting}
-        title="Delete selected products?"
-        confirmText="Delete selected"
-        description={`You are about to permanently delete ${selectedProductIds.length} products. This action cannot be undone.`}
-      />
+      {bulkDeleteModalOpen && (
+        <Suspense fallback={null}>
+          <DeleteConfirmationModal
+            open
+            onCancel={() => setBulkDeleteModalOpen(false)}
+            onConfirm={confirmBulkDelete}
+            loading={isBulkDeleting}
+            title="Delete selected products?"
+            confirmText="Delete selected"
+            description={`You are about to permanently delete ${selectedProductIds.length} products. This action cannot be undone.`}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

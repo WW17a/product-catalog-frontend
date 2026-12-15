@@ -1,7 +1,7 @@
 import api from "../../../shared/utils/api";
 
-export const getSellerProfile = async () => {
-  const response = await api.get("/seller/profile");
+export const getSellerProfile = async (signal) => {
+  const response = await api.get("/seller/profile", { signal });
   return response.data.data;
 };
 

@@ -60,7 +60,7 @@ const featured = {
   price: "$68.00",
   batch: "Batch No. 04 — In Stock",
   image:
-    "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=160&q=75",
+    "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=160&q=65",
   to: "/shop/nordic-ceramic-vase",
 };
 
@@ -129,6 +129,16 @@ function LandingPage() {
     <>
       <Helmet>
         <title>Aura Store | Shop Quality Products Online</title>
+
+        <link rel="preconnect" href="https://images.unsplash.com" />
+        <link
+          rel="preload"
+          as="image"
+          href="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=960&q=65"
+          imageSrcSet="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=640&q=65 640w, https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=960&q=65 960w, https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1280&q=65 1280w"
+          imageSizes="(max-width: 1023px) 100vw, 50vw"
+          fetchPriority="high"
+        />
 
         <meta
           name="description"
@@ -206,8 +216,8 @@ function LandingPage() {
 
           <div className="relative overflow-hidden rounded-3xl shadow-xl shadow-indigo-100">
             <img
-              src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=960&q=80"
-              srcSet="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=640&q=80 640w, https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=960&q=80 960w, https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1280&q=80 1280w"
+              src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=960&q=65"
+              srcSet="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=640&q=65 640w, https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=960&q=65 960w, https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1280&q=65 1280w"
               sizes="(max-width: 1023px) 100vw, 50vw"
               alt="Curated living room"
               width="1200"

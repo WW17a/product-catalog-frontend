@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
-import { getMe } from "../../../shared/utils/api";
 import { hasLoginMarker } from "../../../shared/utils/authStorage";
 
 export const fetchCurrentUser = async ({ signal }) => {
+  // Keep the API client (and its auth/notification dependencies) out of the
+  // initial bundle for logged-out visitors.
+  const { getMe } = await import("../../../shared/utils/api");
   return getMe(signal);
 };
 
