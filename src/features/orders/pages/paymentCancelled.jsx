@@ -11,7 +11,7 @@ const PaymentCancelled = () => {
   }, []);
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-4 sm:p-6">
+    <section aria-label="Payment result" className="mx-auto flex min-h-screen w-full max-w-4xl items-center justify-center p-4 sm:p-6">
       <Result
         status="warning"
         title="Payment Cancelled"
@@ -30,7 +30,7 @@ const PaymentCancelled = () => {
           </Button>,
         ]}
       />
-    </main>
+    </section>
   );
 };
 

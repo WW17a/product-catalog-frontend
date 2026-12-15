@@ -37,7 +37,11 @@ function SellerProductFilters({ filters, onChange }) {
 
   return (
     <div className="mb-1 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <label className="sr-only" htmlFor="seller-product-search">
+        Search products
+      </label>
       <Input
+        id="seller-product-search"
         allowClear
         value={searchInput}
         onChange={(event) => setSearchInput(event.target.value)}
@@ -47,7 +51,12 @@ function SellerProductFilters({ filters, onChange }) {
         style={controlStyle}
       />
 
+      <label className="sr-only" htmlFor="seller-product-category">
+        Filter by category
+      </label>
       <Select
+        id="seller-product-category"
+        aria-label="Filter by category"
         value={filters.category || undefined}
         onChange={(category) => onChange({ category: category || "" })}
         placeholder="All categories"
@@ -60,7 +69,12 @@ function SellerProductFilters({ filters, onChange }) {
         style={controlStyle}
       />
 
+      <label className="sr-only" htmlFor="seller-product-sort">
+        Sort products
+      </label>
       <Select
+        id="seller-product-sort"
+        aria-label="Sort products"
         value={filters.sortBy}
         onChange={(sortBy) => onChange({ sortBy })}
         options={SORT_OPTIONS}
@@ -68,7 +82,12 @@ function SellerProductFilters({ filters, onChange }) {
         style={controlStyle}
       />
 
+      <label className="sr-only" htmlFor="seller-product-stock">
+        Filter by stock status
+      </label>
       <Select
+        id="seller-product-stock"
+        aria-label="Filter by stock status"
         value={filters.stockStatus || undefined}
         onChange={(stockStatus) => onChange({ stockStatus: stockStatus || "" })}
         placeholder="All stock"

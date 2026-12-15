@@ -3,15 +3,22 @@ import { createBrowserRouter } from "react-router-dom";
 
 import ProtectedRoutes from "./protectedRoute";
 import NotFound from "../../shared/components/notFound";
-import ShopLayout from "../../features/shop/layouts/shopLayout";
-import SellerLayout from "../../features/seller/layouts/sellerLayout";
 import PageLoader from "../../shared/components/pageLoader";
-import MyOrders from "../../features/orders/pages/myOrders";
-import SellerOrders from "../../features/seller/pages/sellerOrders";
-import PaymentSuccess from "../../features/orders/pages/paymentSuccess";
-import PaymentCancelled from "../../features/orders/pages/paymentCancelled";
-
-import AdminLayout from "../../features/admin/layout/layout";
+const ShopLayout = lazy(() => import("../../features/shop/layouts/shopLayout"));
+const SellerLayout = lazy(
+  () => import("../../features/seller/layouts/sellerLayout"),
+);
+const AdminLayout = lazy(() => import("../../features/admin/layout/layout"));
+const MyOrders = lazy(() => import("../../features/orders/pages/myOrders"));
+const SellerOrders = lazy(
+  () => import("../../features/seller/pages/sellerOrders"),
+);
+const PaymentSuccess = lazy(
+  () => import("../../features/orders/pages/paymentSuccess"),
+);
+const PaymentCancelled = lazy(
+  () => import("../../features/orders/pages/paymentCancelled"),
+);
 const Audit = lazy(() => import("../../features/admin/pages/audit"));
 const CustomerProfile = lazy(() => import("../../features/shop/pages/profile"));
 const AdminProfile = lazy(() => import("../../features/admin/pages/profile"));
@@ -90,7 +97,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "/",
-    element: <ShopLayout />,
+    element: renderPage(ShopLayout),
     children: [
       { index: true, element: renderPage(LandingPage) },
       { path: "cart", element: renderPage(CartPage) },
@@ -133,7 +140,7 @@ export const router = createBrowserRouter([
     path: "/seller",
     element: (
       <ProtectedRoutes allowedRoles={["seller"]}>
-        <SellerLayout />
+        {renderPage(SellerLayout)}
       </ProtectedRoutes>
     ),
     children: [
@@ -172,7 +179,7 @@ export const router = createBrowserRouter([
     path: "/admin",
     element: (
       <ProtectedRoutes allowedRoles={["admin"]}>
-        <AdminLayout />
+        {renderPage(AdminLayout)}
       </ProtectedRoutes>
     ),
     children: [

@@ -33,11 +33,15 @@ const SellerOrderFilters = ({ filters, onChange }) => {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
       <div className="sm:col-span-2 lg:col-span-1">
-        <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+        <label
+          htmlFor="seller-order-search"
+          className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300"
+        >
           Search
         </label>
 
         <Input
+          id="seller-order-search"
           allowClear
           size="large"
           variant="filled"
@@ -49,11 +53,16 @@ const SellerOrderFilters = ({ filters, onChange }) => {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+        <label
+          htmlFor="seller-payment-method"
+          className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300"
+        >
           Payment Method
         </label>
 
         <Select
+          id="seller-payment-method"
+          aria-label="Payment Method"
           className="w-full"
           size="large"
           value={filters.paymentMethod}
@@ -63,11 +72,16 @@ const SellerOrderFilters = ({ filters, onChange }) => {
       </div>
 
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300">
+        <label
+          htmlFor="seller-payment-status"
+          className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-300"
+        >
           Payment Status
         </label>
 
         <Select
+          id="seller-payment-status"
+          aria-label="Payment Status"
           className="w-full"
           size="large"
           value={filters.paymentStatus}

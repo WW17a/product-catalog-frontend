@@ -85,6 +85,7 @@ function NavBar() {
       ) ?? Number(user?.cart ?? 0))
     : guestCartCount;
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
 
@@ -201,7 +202,7 @@ function NavBar() {
           <span className="theme-heading text-lg font-bold">Aura</span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
               {l.label}
@@ -217,6 +218,7 @@ function NavBar() {
 
       <div className="hidden h-10 w-full max-w-md items-center rounded-xl border border-slate-200 bg-white pr-2 md:flex">
         <Select
+          aria-label="Search product category"
           value={category}
           onChange={setCategory}
           options={SEARCH_CATEGORIES}
@@ -226,6 +228,7 @@ function NavBar() {
         />
         <span className="h-5 w-px bg-slate-200" />
         <Input
+          aria-label="Search products"
           variant="borderless"
           style={{ boxShadow: "none", outline: "none" }}
           value={query}
@@ -263,12 +266,17 @@ function NavBar() {
           </Badge>
         )}
         <Dropdown
+          open={accountMenuOpen}
+          onOpenChange={setAccountMenuOpen}
           menu={{ items: isLoggedIn ? loggedInItems : guestItems }}
           placement="bottomRight"
           trigger={["click"]}
         >
           <button
             type="button"
+            aria-label={`Open account menu for ${user?.name || "Guest"}`}
+            aria-haspopup="menu"
+            aria-expanded={accountMenuOpen}
             className={`flex cursor-pointer items-center gap-2 rounded-lg px-1 py-1 transition-colors ${
               isDarkMode ? "hover:bg-indigo-950" : "hover:bg-indigo-50"
             }`}
@@ -299,6 +307,7 @@ function NavBar() {
             <Button
               className={iconButtonClass}
               onClick={() => navigate("/cart")}
+              aria-label="Cart"
               icon={<MdOutlineShoppingBag className="text-lg" />}
             />
           </Badge>
@@ -306,6 +315,9 @@ function NavBar() {
         <Button
           className={iconButtonClass}
           onClick={() => setDrawerOpen(true)}
+          aria-label="Open navigation menu"
+          aria-expanded={drawerOpen}
+          aria-controls="shop-mobile-navigation"
           icon={<MdMenu className="text-lg" />}
         />
       </div>
@@ -319,13 +331,14 @@ function NavBar() {
       >
         <Input
           value={query}
+          aria-label="Search products"
           onChange={(e) => setQuery(e.target.value)}
           onPressEnter={handleSearch}
           placeholder="Search products..."
           prefix={<MdSearch className="text-lg" />}
         />
 
-        <nav className="mt-4 flex flex-col gap-1">
+        <nav id="shop-mobile-navigation" aria-label="Mobile navigation" className="mt-4 flex flex-col gap-1">
           {NAV_LINKS.map((l) => (
             <NavLink
               key={l.to}

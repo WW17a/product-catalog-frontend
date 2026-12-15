@@ -20,7 +20,7 @@ import {
 
 function ToolbarButton({
   onClick,
-  active = false,
+  active,
   disabled = false,
   children,
   label,
@@ -30,6 +30,8 @@ function ToolbarButton({
       <Button
         type={active ? "primary" : "text"}
         size="small"
+        aria-label={label}
+        aria-pressed={active}
         disabled={disabled}
         onClick={onClick}
         className="flex! h-8! w-8! items-center! justify-center! p-0!"

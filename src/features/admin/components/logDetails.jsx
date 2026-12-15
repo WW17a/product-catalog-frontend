@@ -10,7 +10,7 @@ const Field = ({ label, value }) => (
   </div>
 );
 
-const LogDetails = ({ activity, onClose }) => {
+const LogDetails = ({ activity, onClose, ariaLabel }) => {
   const cardRef = useRef(null);
 
   useEffect(() => {
@@ -27,6 +27,8 @@ const LogDetails = ({ activity, onClose }) => {
   return (
     <div
       ref={cardRef}
+      role={ariaLabel ? "region" : undefined}
+      aria-label={ariaLabel}
       className="mt-6 min-w-0 overflow-hidden rounded-xl border"
       style={{
         background: "var(--workspace-surface)",

@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap");
-
 @import "tailwindcss";
+
+
 :root {
   --text: #667085;
   --text-h: #172033;
@@ -193,6 +194,41 @@ body {
 [data-theme="light"] .seller-admin-shell .hover\:bg-slate-700:hover,
 [data-theme="light"] .seller-admin-shell .hover\:bg-slate-800:hover {
   background-color: #e8edff !important;
+}
+
+[data-theme="light"] .seller-admin-shell .text-slate-400,
+[data-theme="light"] .seller-admin-shell .text-slate-500 {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .seller-admin-shell .text-red-500 {
+  color: #b91c1c !important;
+}
+
+[data-theme="light"] .seller-admin-shell .text-blue-500,
+[data-theme="light"] .seller-admin-shell .ant-tag.profile-blue-tag {
+  color: #1d4ed8 !important;
+}
+
+[data-theme="light"] .seller-admin-shell .text-emerald-400 {
+  color: #047857 !important;
+}
+
+[data-theme="light"] .seller-admin-shell .text-green-400 {
+  color: #166534 !important;
+}
+
+[data-theme="light"] .seller-admin-shell .text-amber-400 {
+  color: #92400e !important;
+}
+
+[data-theme="light"] .seller-admin-shell .text-red-400 {
+  color: #b91c1c !important;
+}
+
+.seller-admin-shell :focus-visible {
+  outline: 3px solid #4f46e5;
+  outline-offset: 3px;
 }
 
 [data-theme="dark"] .bg-white,
@@ -537,10 +573,9 @@ body {
 }
 
 .font-sans {
-  font-family: "Google Sans", sans-serif;
+  font-family: var(--sans);
   font-optical-sizing: auto;
   font-style: normal;
-  font-variation-settings: "GRAD" 0;
 }
 
 .filter-control .ant-select-selector {
@@ -628,6 +663,77 @@ body {
 
 .thin-scrollbar::-webkit-scrollbar-track {
   background: transparent;
+}
+
+:where(a, button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid #4f46e5 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--workspace-surface, #ffffff);
+}
+
+[data-theme="dark"] :where(a, button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline-color: #a5b4fc !important;
+}
+
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+}
+
+[data-theme="light"] .theme-page .text-slate-400,
+[data-theme="light"] .theme-page .text-gray-400 {
+  color: #475569 !important;
+}
+
+/* Keep keyboard focus visible across native controls and Ant Design widgets. */
+:where(.seller-admin-shell) :where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"],
+  [role="menuitem"],
+  [tabindex]:not([tabindex="-1"]),
+  .ant-select-selector,
+  .ant-pagination-item,
+  .ant-checkbox-inner
+):focus-visible {
+  outline: 3px solid #4f46e5 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--workspace-surface);
+}
+
+[data-theme="dark"] :where(.seller-admin-shell) :where(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"],
+  [role="menuitem"],
+  [tabindex]:not([tabindex="-1"]),
+  .ant-select-selector,
+  .ant-pagination-item,
+  .ant-checkbox-inner
+):focus-visible {
+  outline-color: #a5b4fc !important;
+}
+
+@media (forced-colors: active) {
+  :where(.seller-admin-shell) :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [role="button"],
+    [role="menuitem"],
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+    outline: 2px solid Highlight !important;
+  }
 }
 .ant-tag.audit-admin-tag {
   color: #6b21a8 !important;

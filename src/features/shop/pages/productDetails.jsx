@@ -243,13 +243,14 @@ function ProductDetail() {
                 <p className="m-0 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                   Options
                 </p>
-                <div className="mt-2 flex flex-wrap gap-3">
+                <div role="group" aria-label="Choose a product option" className="mt-2 flex flex-wrap gap-3">
                   {sizes.map((size, i) => {
                     const label = typeof size === "string" ? size : size.label;
                     return (
                       <button
                         key={label}
                         type="button"
+                        aria-pressed={i === selectedSize}
                         onClick={() => setSelectedSize(i)}
                         className={`cursor-pointer rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                           i === selectedSize
@@ -269,7 +270,7 @@ function ProductDetail() {
               <p className="m-0 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 Quantity
               </p>
-              <div className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 p-1 ring-1 ring-indigo-100">
+              <div role="group" aria-label="Quantity" className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 p-1 ring-1 ring-indigo-100">
                 <button
                   type="button"
                   aria-label="Decrease quantity"
@@ -279,7 +280,7 @@ function ProductDetail() {
                 >
                   <MdRemove />
                 </button>
-                <span className="w-9 text-center text-sm font-semibold">
+                <span className="w-9 text-center text-sm font-semibold" aria-live="polite">
                   {quantity}
                 </span>
                 <button
@@ -299,7 +300,7 @@ function ProductDetail() {
             </div>
             {(!sizes.length || selectedSizeValue) && (
               <div className="mt-3 flex justify-end">
-                <span className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100">
+                <span role="status" aria-live="polite" className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100">
                   In cart: {cartItemCount}
                 </span>
               </div>
@@ -363,9 +364,9 @@ function ProductDetail() {
 
         <section className="mt-12 bg-white text-black rounded-lg px-4 py-6">
           <div className="border-b border-slate-200">
-            <span className="inline-block border-b-2 border-indigo-700 pb-2 text-sm font-semibold text-indigo-700">
+            <h2 className="m-0 inline-block border-b-2 border-indigo-700 pb-2 text-sm font-semibold text-indigo-700">
               Description
-            </span>
+            </h2>
           </div>
 
           <RichContent html={product.description || ""} />

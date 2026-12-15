@@ -113,7 +113,7 @@ function PriorityQueueTable() {
             <Button
               type="text"
               shape="circle"
-              aria-label="Edit product"
+              aria-label={`Edit ${p.name}`}
               icon={<MdEdit />}
               onClick={() => navigate("/seller/products")}
             />
@@ -122,7 +122,7 @@ function PriorityQueueTable() {
             <Button
               type="text"
               shape="circle"
-              aria-label="View in shop"
+              aria-label={`View ${p.name} in shop (opens in new tab)`}
               icon={<MdOpenInNew />}
               onClick={() => window.open(`/shop/${p._id}`, "_blank")}
             />
@@ -139,9 +139,9 @@ function PriorityQueueTable() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-4 pt-5">
         <div>
-          <h3 className="m-0 text-base font-bold text-slate-100 lg:text-lg">
+          <h2 className="m-0 text-base font-bold text-slate-100 lg:text-lg">
             Cataloged Products
-          </h3>
+          </h2>
           <p className="m-0 mt-0.5 text-xs text-slate-500">
             {total} {total === 1 ? "item" : "items"} in your catalog
           </p>
@@ -157,12 +157,13 @@ function PriorityQueueTable() {
       </div>
 
       {isError ? (
-        <div className="p-8 text-center text-sm text-slate-500">
+        <div role="alert" className="p-8 text-center text-sm text-slate-500">
           Failed to load products.
         </div>
       ) : (
         <>
           <Table
+            aria-label="Cataloged products"
             rowKey="_id"
             columns={columns}
             dataSource={products}
@@ -171,7 +172,19 @@ function PriorityQueueTable() {
             scroll={{ x: 680 }}
             rowClassName="group cursor-pointer"
             onRow={() => ({
+              tabIndex: 0,
               onClick: () => navigate("/seller/products"),
+              onKeyDown: (event) => {
+                if (
+                  event.target !== event.currentTarget ||
+                  (event.key !== "Enter" && event.key !== " ")
+                ) {
+                  return;
+                }
+
+                event.preventDefault();
+                navigate("/seller/products");
+              },
             })}
             locale={{
               emptyText:

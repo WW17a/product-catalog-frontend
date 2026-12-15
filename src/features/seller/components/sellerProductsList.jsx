@@ -39,7 +39,8 @@ function SellerProductsList({
       </div>
 
       {isLoading && (
-        <div className="flex flex-col gap-3 p-4">
+        <div className="flex flex-col gap-3 p-4" role="status" aria-live="polite">
+          <span className="sr-only">Loading products</span>
           {Array.from({ length: 3 }).map((_, index) => (
             <Skeleton key={index} active paragraph={{ rows: 1 }} />
           ))}
@@ -47,7 +48,7 @@ function SellerProductsList({
       )}
 
       {!isLoading && isError && (
-        <div className="p-8 text-center text-sm text-slate-500">
+        <div role="alert" className="p-8 text-center text-sm text-slate-500">
           Failed to load products.
         </div>
       )}
@@ -63,21 +64,23 @@ function SellerProductsList({
         </div>
       )}
 
-      {!isLoading &&
-        !isError &&
-        products.map((product) => (
-          <SellerProductRow
-            key={product._id}
-            product={product}
-            isOpen={product._id === detailId}
-            isSelected={selectedProductIds.includes(product._id)}
-            isBulkDeleting={isBulkDeleting}
-            selectionLimitReached={selectedProductIds.length >= 100}
-            onToggle={() => onToggleDetail(product)}
-            onSelectionChange={onSelectionChange}
-            token={token}
-          />
-        ))}
+      {!isLoading && !isError && (
+        <div role="list" aria-label="Products">
+          {products.map((product) => (
+            <SellerProductRow
+              key={product._id}
+              product={product}
+              isOpen={product._id === detailId}
+              isSelected={selectedProductIds.includes(product._id)}
+              isBulkDeleting={isBulkDeleting}
+              selectionLimitReached={selectedProductIds.length >= 100}
+              onToggle={() => onToggleDetail(product)}
+              onSelectionChange={onSelectionChange}
+              token={token}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

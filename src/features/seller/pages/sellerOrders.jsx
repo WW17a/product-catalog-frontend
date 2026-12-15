@@ -141,6 +141,7 @@ const SellerOrders = () => {
 
       {isError && (
         <Result
+          role="alert"
           status="error"
           title="Unable to load your orders."
           extra={
@@ -174,6 +175,7 @@ const SellerOrders = () => {
                       key={order._id}
                       order={order}
                       active={order._id === selected?._id}
+                      ariaPressed={order._id === selected?._id}
                       onSelect={() => handleSelect(order._id)}
                     />
                   ))}

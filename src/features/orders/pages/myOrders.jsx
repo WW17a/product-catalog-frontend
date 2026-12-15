@@ -81,7 +81,8 @@ const MyOrders = () => {
         <CustomerOrderFilters filters={filters} onChange={handleFilterChange} />
       </div>
       {isLoading && (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[22rem_1fr]">
+        <div role="status" aria-live="polite" className="mt-6 grid gap-6 lg:grid-cols-[22rem_1fr]">
+          <span className="sr-only">Loading your orders</span>
           <Skeleton active paragraph={{ rows: 8 }} />
           <Skeleton active paragraph={{ rows: 12 }} />
         </div>
@@ -89,6 +90,7 @@ const MyOrders = () => {
 
       {isError && (
         <Result
+          role="alert"
           status="error"
           title="Unable to load your orders."
           extra={
@@ -116,6 +118,7 @@ const MyOrders = () => {
                     key={order._id}
                     order={order}
                     active={order._id === selected._id}
+                    ariaPressed={order._id === selected._id}
                     onSelect={() => handleSelect(order._id)}
                   />
                 ))}

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Table, Pagination, Input, Select, Button } from "antd";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "react-router-dom";
 import { getActivityLogs } from "../api/api";
 import LogDetails from "../components/logDetails";
 import { useDebounce } from "../../../shared/hooks/useDebounce";
@@ -31,6 +32,9 @@ const Activity = () => {
   const [searchInput, setSearchInput] = useState("");
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const selectedActivityRowRef = useRef(null);
+  const { pathname } = useLocation();
+  const isSellerPage = pathname.startsWith("/seller/");
 
   const debouncedSearch = useDebounce(searchInput, 500);
 
@@ -130,6 +134,8 @@ const Activity = () => {
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <Input
+          id={isSellerPage ? "seller-activity-search" : undefined}
+          aria-label={isSellerPage ? "Search seller activity" : undefined}
           value={searchInput}
           onChange={handleSearchChange}
           placeholder="Search activity..."
@@ -150,13 +156,17 @@ const Activity = () => {
 
       <div className="w-full min-w-0 overflow-hidden rounded-xl border border-slate-500/30 bg-[var(--workspace-surface)]">
         {isError ? (
-          <div className="p-6 text-center text-red-400">
+          <div
+            role={isSellerPage ? "alert" : undefined}
+            className="p-6 text-center text-red-400"
+          >
             {error?.message || "Failed to load activity logs."}
           </div>
         ) : (
           <>
             <div className="w-full min-w-0 overflow-x-auto">
               <Table
+                aria-label={isSellerPage ? "Seller activity log" : undefined}
                 columns={columns}
                 dataSource={activities}
                 rowKey="id"
@@ -166,7 +176,29 @@ const Activity = () => {
                 locale={{ emptyText: "No activity logs found" }}
                 className=" [&_.ant-table-thead>tr>th]:text-[10px]! [&_.ant-table-thead>tr>th]:font-semibold! [&_.ant-table-thead>tr>th]:tracking-wider [&_.ant-table-tbody>tr.row-active>td]:bg-indigo-50! [&_.ant-table-tbody>tr.row-inactive>td]:bg-red-50/60! [&_.ant-table-thead>tr>th]:p-4!"
                 onRow={(record) => ({
-                  onClick: () => setSelectedActivity(record),
+                  tabIndex: isSellerPage ? 0 : undefined,
+                  "aria-selected":
+                    isSellerPage
+                      ? selectedActivity?.id === record.id
+                      : undefined,
+                  onClick: (event) => {
+                    selectedActivityRowRef.current = event.currentTarget;
+                    setSelectedActivity(record);
+                  },
+                  onKeyDown: isSellerPage
+                    ? (event) => {
+                        if (
+                          event.target !== event.currentTarget ||
+                          (event.key !== "Enter" && event.key !== " ")
+                        ) {
+                          return;
+                        }
+
+                        event.preventDefault();
+                        selectedActivityRowRef.current = event.currentTarget;
+                        setSelectedActivity(record);
+                      }
+                    : undefined,
                   className: `cursor-pointer ${
                     selectedActivity?.id === record.id
                       ? "[&>td]:!bg-indigo-500/10"
@@ -202,7 +234,15 @@ const Activity = () => {
 
       <LogDetails
         activity={selectedActivity}
-        onClose={() => setSelectedActivity(null)}
+        ariaLabel={
+          isSellerPage ? "Selected seller activity details" : undefined
+        }
+        onClose={() => {
+          setSelectedActivity(null);
+          if (isSellerPage) {
+            selectedActivityRowRef.current?.focus();
+          }
+        }}
       />
     </div>
   );

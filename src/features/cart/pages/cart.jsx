@@ -361,9 +361,9 @@ function CartPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-2 mb-4 mt-2 sm:mt-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl sm:text-2xl text-black font-semibold">
+            <h1 className="text-xl sm:text-2xl text-black font-semibold">
               Shopping Bag
-            </h2>
+            </h1>
             <CustomTag
               text={`${unitCount} ${unitCount === 1 ? "item" : "items"}`}
               color={"#EAEDFF"}
@@ -455,12 +455,12 @@ function CartPage() {
           </div>
 
           <div className="flex justify-between items-center gap-2 text-xs mt-6 sm:mt-8">
-            <h6 className="theme-muted">Items SubTotal</h6>
+            <p className="theme-muted m-0">Items SubTotal</p>
             <p className="text-black">{money(subtotal)}</p>
           </div>
 
           <div className="flex justify-between items-center gap-2 text-xs mt-3">
-            <h6 className="theme-muted">Shipping</h6>
+            <p className="theme-muted m-0">Shipping</p>
             <p className="text-xs">
               <span className="line-through">{money(20)}</span>
               <span className="uppercase text-indigo-800 font-semibold ml-2">
@@ -470,14 +470,14 @@ function CartPage() {
           </div>
 
           <div className="flex justify-between items-center gap-2 text-xs mt-3">
-            <h6 className="theme-muted">Tax & Customs duties</h6>
+            <p className="theme-muted m-0">Tax &amp; Customs duties</p>
             <p className="text-black text-right">Calculated at checkout</p>
           </div>
 
           <hr className="mt-5 text-gray-300" />
 
           <div className="flex justify-between items-center gap-2 mb-4 mt-3">
-            <h6 className="text-black text-lg sm:text-xl font-bold">Total</h6>
+            <p className="m-0 text-black text-lg sm:text-xl font-bold">Total</p>
             <p className="text-2xl sm:text-3xl font-semibold text-indigo-800">
               {money(subtotal)}
             </p>

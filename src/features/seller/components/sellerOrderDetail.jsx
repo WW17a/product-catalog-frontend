@@ -294,6 +294,7 @@ function SellerOrderDetail({ order, onUpdate, onCancel, isUpdating }) {
                         danger
                         size="small"
                         icon={<MdClose />}
+                        aria-label={`Cancel ${item.name}`}
                         loading={isUpdating}
                         onClick={() => onCancel(order._id, item._id)}
                       >

@@ -93,6 +93,7 @@ function ProductDetailCard({
   return (
     <section
       ref={ref}
+      id={`seller-product-details-${product._id}`}
       aria-label={`Details for ${product.name}`}
       className="w-full min-w-0 overflow-hidden rounded-2xl scroll-mt-4"
       style={{
