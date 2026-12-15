@@ -665,18 +665,18 @@ body {
   background: transparent;
 }
 
-:where(a, button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+:where(a, button, input:not([class*="ant-"]), select, textarea:not([class*="ant-"]), [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 3px solid #4f46e5 !important;
   outline-offset: 3px;
   box-shadow: 0 0 0 2px var(--workspace-surface, #ffffff);
 }
 
-[data-theme="dark"] :where(a, button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+[data-theme="dark"] :where(a, button, input:not([class*="ant-"]), select, textarea:not([class*="ant-"]), [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
   outline-color: #a5b4fc !important;
 }
 
 @media (forced-colors: active) {
-  :where(a, button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  :where(a, button, input:not([class*="ant-"]), select, textarea:not([class*="ant-"]), [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 2px solid Highlight !important;
   }
 }
