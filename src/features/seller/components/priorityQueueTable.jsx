@@ -4,6 +4,7 @@ import { Button, Pagination, Table, Tooltip } from "antd";
 import { MdEdit, MdOpenInNew } from "react-icons/md";
 import { useSellerProducts } from "../hooks/useSellerProducts";
 import { money } from "../../../shared/utils/currency";
+import { getOptimizedProductImage } from "../utils/productUtils";
 
 const LOW_STOCK = 5;
 
@@ -62,9 +63,12 @@ function PriorityQueueTable() {
           <div className="size-14 shrink-0 overflow-hidden rounded-xl bg-slate-800 ring-1 ring-slate-700">
             {p.image?.url && (
               <img
-                src={p.image.url}
+                src={getOptimizedProductImage(p.image.url, 160)}
                 alt={p.name}
+                width={56}
+                height={56}
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
               />
             )}

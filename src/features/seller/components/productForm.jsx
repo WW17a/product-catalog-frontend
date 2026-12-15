@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Form,
@@ -16,9 +16,29 @@ import {
   PRODUCT_SIZES,
 } from "../constants/productConstants";
 import { productFieldRule } from "../validations/productSchema";
+import { getOptimizedProductImage } from "../utils/productUtils";
 
-import imageCompression from "browser-image-compression";
-import RichTextEditor from "../../../shared/components/tiptap";
+import DeferredRender from "../../../shared/components/deferredRender";
+
+const RichTextEditor = lazy(() => import("../../../shared/components/tiptap"));
+
+function DescriptionEditor(props) {
+  const fallback = (
+    <div
+      className="mt-1 min-h-[452px] overflow-hidden rounded-xl shadow-sm"
+      style={{ background: "var(--workspace-surface)" }}
+      aria-hidden="true"
+    />
+  );
+
+  return (
+    <DeferredRender rootMargin="250px" fallback={fallback}>
+      <Suspense fallback={fallback}>
+        <RichTextEditor {...props} />
+      </Suspense>
+    </DeferredRender>
+  );
+}
 
 const { TextArea } = Input;
 
@@ -105,6 +125,9 @@ function ProductForm({ mode, product, onSubmit, isPending = false }) {
     setIsCompressing(true);
 
     try {
+      const { default: imageCompression } = await import(
+        "browser-image-compression"
+      );
       const blob = await imageCompression(file, {
         maxSizeMB: 5,
         maxWidthOrHeight: 1280,
@@ -228,8 +251,11 @@ function ProductForm({ mode, product, onSubmit, isPending = false }) {
             {isEdit && !imageFile && product.image?.url && (
               <div className="mb-3">
                 <img
-                  src={product.image.url}
+                  src={getOptimizedProductImage(product.image.url, 224)}
                   alt={product.name}
+                  width="112"
+                  height="112"
+                  decoding="async"
                   className="w-28 h-28 rounded-lg object-cover border border-slate-700"
                 />
                 <p className="text-xs text-slate-400 mt-1">Current image</p>
@@ -319,7 +345,7 @@ function ProductForm({ mode, product, onSubmit, isPending = false }) {
             rules={[productFieldRule("description")]}
             validateTrigger="onBlur"
           >
-            <RichTextEditor ariaLabel="Product description" />
+            <DescriptionEditor ariaLabel="Product description" />
           </Form.Item>
 
           <div className="flex flex-col md:flex-row gap-4">

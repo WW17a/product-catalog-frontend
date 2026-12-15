@@ -13,7 +13,7 @@ function StatCard({
 
   return (
     <div
-      className="flex  min-w-0 flex-col rounded-2xl border border-slate-800 p-3 shadow-sm sm:p-4 lg:p-5"
+      className="flex min-w-0 min-h-[116px] flex-col rounded-2xl border border-slate-800 p-3 shadow-sm sm:p-4 lg:p-5"
       style={{ background: "var(--workspace-surface)" }}
     >
       <div className="mb-3 flex min-w-0 items-start justify-between gap-2">

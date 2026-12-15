@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
 import { App, Button, Empty, Grid, Pagination, Result, Skeleton } from "antd";
 import {
   MdOutlineLocalShipping,
@@ -13,11 +13,13 @@ import {
   useUpdateOrderStatus,
 } from "../hooks/useSellerProducts";
 import AnalyticalCard from "../../admin/components/analyticalCard";
-import confirmCancelItem from "../../../shared/components/confirmCancelItem";
-import SellerOrderDetail from "../components/sellerOrderDetail";
 import { money } from "../../../shared/utils/currency";
 import OrderCard from "../../../shared/components/orderCard";
 import SellerOrderFilters from "../components/sellerOrderFilters";
+
+const SellerOrderDetail = lazy(
+  () => import("../components/sellerOrderDetail"),
+);
 
 const SellerOrders = () => {
   const { notification } = App.useApp();
@@ -107,10 +109,14 @@ const SellerOrders = () => {
       },
     );
 
-  const handleCancel = (orderId, itemId) =>
+  const handleCancel = async (orderId, itemId) => {
+    const { default: confirmCancelItem } = await import(
+      "../../../shared/components/confirmCancelItem"
+    );
     confirmCancelItem((callbacks) =>
       updateStatus({ orderId, itemId, status: "cancelled" }, callbacks),
     );
+  };
 
   return (
     <div className="mx-auto min-h-screen w-full min-w-0 max-w-7xl overflow-x-hidden p-3 sm:p-5 lg:p-8">
@@ -183,12 +189,16 @@ const SellerOrders = () => {
 
                 <div ref={detailRef} className="min-w-0 scroll-mt-24">
                   {selected && (
-                    <SellerOrderDetail
-                      order={selected}
-                      onUpdate={handleUpdate}
-                      onCancel={handleCancel}
-                      isUpdating={isUpdating}
-                    />
+                    <Suspense
+                      fallback={<Skeleton active paragraph={{ rows: 12 }} />}
+                    >
+                      <SellerOrderDetail
+                        order={selected}
+                        onUpdate={handleUpdate}
+                        onCancel={handleCancel}
+                        isUpdating={isUpdating}
+                      />
+                    </Suspense>
                   )}
                 </div>
               </div>

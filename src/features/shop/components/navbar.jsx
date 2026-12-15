@@ -30,7 +30,6 @@ import {
 } from "react-icons/md";
 import { removeUser } from "../../../app/store/user/userSlice";
 import { useTheme } from "../../../app/theme/useTheme";
-import { logout } from "../../../shared/utils/api";
 import { clearLoginMarker } from "../../../shared/utils/authStorage";
 import { useCartQuery } from "../../cart/hooks/useCart";
 import { useStartChat, useUnreadCount } from "../../chat/hooks/useChat";
@@ -102,7 +101,9 @@ function NavBar() {
     dispatch(removeUser());
     queryClient.clear();
     navigate("/", { replace: true });
-    void logout().catch(() => {});
+    void import("../../../shared/utils/api").then(({ logout }) =>
+      logout().catch(() => {}),
+    );
     notification.success({
       title: "Logout successfully",
       pauseOnHover: true,

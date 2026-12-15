@@ -132,6 +132,10 @@ function ProductDetailCard({
             <img
               src={product.image.url}
               alt={product.name}
+              width="480"
+              height="480"
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-contain"
             />
           )}

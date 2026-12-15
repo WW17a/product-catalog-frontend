@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { App, Button, Card, Result, Skeleton, Tag } from "antd";
 import { KeyOutlined, LockOutlined } from "@ant-design/icons";
 
@@ -11,7 +11,10 @@ import {
 } from "../hooks/useSellerprofile";
 
 import SellerProfileForm from "../components/sellerProfileForm";
-import ChangePasswordModal from "../components/changepasswordModal";
+
+const ChangePasswordModal = lazy(
+  () => import("../components/changepasswordModal"),
+);
 
 function Profile() {
   const { notification } = App.useApp();
@@ -105,39 +108,6 @@ function Profile() {
     });
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[var(--bg)] p-4 sm:p-6">
-        <Skeleton active paragraph={{ rows: 2 }} />
-
-        <div className="mt-5 grid gap-4 lg:grid-cols-[2.2fr_1fr]">
-          <Skeleton active paragraph={{ rows: 7 }} />
-          <Skeleton active paragraph={{ rows: 4 }} />
-        </div>
-      </div>
-    );
-  }
-
-  if (isError || !profile) {
-    return (
-      <div className="min-h-screen bg-[var(--bg)] p-4 sm:p-6">
-        <Result
-          status="error"
-          title="Unable to load seller profile"
-          extra={
-            <Button
-              type="primary"
-              onClick={() => refetch()}
-              className="profile-primary-button"
-            >
-              Try Again
-            </Button>
-          }
-        />
-      </div>
-    );
-  }
-
   const storeName = profile.sellerProfile?.storeName || "";
   const storeType = profile.sellerProfile?.storeType || "";
 
@@ -222,12 +192,16 @@ function Profile() {
           </Card>
         </div>
 
-        <ChangePasswordModal
-          open={passwordModal}
-          isSaving={changePasswordMutation.isPending}
-          onClose={() => setPasswordModal(false)}
-          onSubmit={handlePasswordChange}
-        />
+        {passwordModal && (
+          <Suspense fallback={null}>
+            <ChangePasswordModal
+              open
+              isSaving={changePasswordMutation.isPending}
+              onClose={() => setPasswordModal(false)}
+              onSubmit={handlePasswordChange}
+            />
+          </Suspense>
+        )}
       </div>
     </div>
   );

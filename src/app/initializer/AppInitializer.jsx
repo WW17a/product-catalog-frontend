@@ -9,8 +9,8 @@ import { router } from "../router/route";
 import { hasLoginMarker } from "../../shared/utils/authStorage";
 import PageLoader from "../../shared/components/pageLoader";
 
-const ChatSocketInitializer = lazy(() =>
-  import("../../features/chat/components/chatSocketInitializer"),
+const ChatSocketInitializer = lazy(
+  () => import("../../features/chat/components/chatSocketInitializer"),
 );
 
 function AppInitializer() {

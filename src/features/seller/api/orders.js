@@ -1,12 +1,12 @@
 import api from "../../../shared/utils/api";
 
-export async function getSellerOrders(filters) {
-  const res = await api.get("/seller/orders", { params: filters });
+export async function getSellerOrders(filters, signal) {
+  const res = await api.get("/seller/orders", { params: filters, signal });
   return res.data.data.orders;
 }
 
-export async function getSellerOrderStats() {
-  const res = await api.get("/seller/orders/stats");
+export async function getSellerOrderStats(signal) {
+  const res = await api.get("/seller/orders/stats", { signal });
   return res.data.data;
 }
 

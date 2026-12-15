@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Layout,
@@ -25,27 +25,39 @@ import {
   MdPersonOutline,
   MdHistory,
 } from "react-icons/md";
-import { logout } from "../../../shared/utils/api";
 import { removeUser } from "../../../app/store/user/userSlice";
-import { useDispatch } from "react-redux";
-import { useQueryClient } from "@tanstack/react-query";
-import { clearLoginMarker } from "../../../shared/utils/authStorage";
+import { useDispatch, useSelector } from "react-redux";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  clearLoginMarker,
+  hasLoginMarker,
+} from "../../../shared/utils/authStorage";
 import { useTheme } from "../../../app/theme/useTheme";
 import ThemeToggle from "../../../shared/components/themeToggle";
 import { RiAdminFill } from "react-icons/ri";
-import { useStartChat, useUnreadCount } from "../../chat/hooks/useChat";
+import { BsShopWindow } from "react-icons/bs";
 
 const { Sider, Content } = Layout;
 
 function SellerLayout() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1024);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1024);
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
-  const startChat = useStartChat();
-  const unreadCount = useUnreadCount();
+  const account = useSelector((state) => state.user);
+  const [loadUnreadCount, setLoadUnreadCount] = useState(false);
+  const { data: unreadCount = 0 } = useQuery({
+    queryKey: ["chat-unread"],
+    queryFn: async () => {
+      const { getUnreadCount } = await import("../../chat/api/api");
+      return getUnreadCount();
+    },
+    enabled: loadUnreadCount && hasLoginMarker() && !!account?.email,
+    staleTime: 3 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
 
   const { isDarkMode } = useTheme();
   const handleLogout = () => {
@@ -53,7 +65,9 @@ function SellerLayout() {
     dispatch(removeUser());
     queryClient.clear();
     navigate("/", { replace: true });
-    void logout().catch(() => {});
+    void import("../../../shared/utils/api")
+      .then(({ logout }) => logout())
+      .catch(() => {});
     notification.success({
       title: "Logout successfully",
       pauseOnHover: true,
@@ -62,52 +76,66 @@ function SellerLayout() {
     });
   };
 
+  const handleChatWithAdmin = async () => {
+    try {
+      const { emit } = await import("../../../shared/utils/socket");
+      const { roomId } = await emit("create_admin_chat", {});
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      navigate(`/seller/chat/${roomId}`);
+    } catch (error) {
+      notification.error({
+        title: "Unable to start chat",
+        description: error.message,
+        placement: "bottomRight",
+      });
+    }
+  };
+
   const user = {
     name: "Seller",
     avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Mohsin",
   };
 
-  const MENU_ITEMS = [
-    {
-      key: "/seller/dashboard",
-      icon: <MdDashboard size={18} />,
-      label: <Link to="/seller/dashboard">Overview</Link>,
-    },
-    {
-      key: "/seller/products",
-      icon: <MdInventory size={18} />,
-      label: <Link to="/seller/products">Products</Link>,
-    },
-    {
-      key: "/seller/orders",
-      icon: <MdShoppingCart size={18} />,
-      label: <Link to="/seller/orders">Orders</Link>,
-    },
-    {
-      key: "/seller/chat",
-      icon: <MdMessage size={18} />,
-      label: (
-        <Link to="/seller/chat">
-          Messages
-          <Badge
-            count={unreadCount.data}
-            className="ml-4!"
-            color="#4f46e5"
-          ></Badge>
-        </Link>
-      ),
-    },
-    {
-      key: "/seller/activity",
-      icon: <MdHistory size={18} />,
-      label: <Link to="/seller/activity">Activity</Link>,
-    },
-    {
-      key: "/seller/profile",
-      icon: <MdPersonOutline size={18} />,
-      label: <Link to="/seller/profile">Profile</Link>,
-    },
-  ];
+  const MENU_ITEMS = useMemo(
+    () => [
+      {
+        key: "/seller/dashboard",
+        icon: <MdDashboard size={18} />,
+        label: <Link to="/seller/dashboard">Overview</Link>,
+      },
+      {
+        key: "/seller/products",
+        icon: <MdInventory size={18} />,
+        label: <Link to="/seller/products">Products</Link>,
+      },
+      {
+        key: "/seller/orders",
+        icon: <MdShoppingCart size={18} />,
+        label: <Link to="/seller/orders">Orders</Link>,
+      },
+      {
+        key: "/seller/chat",
+        icon: <MdMessage size={18} />,
+        label: (
+          <Link to="/seller/chat">
+            Messages
+            <Badge count={unreadCount} color="#4f46e5" />
+          </Link>
+        ),
+      },
+      {
+        key: "/seller/activity",
+        icon: <MdHistory size={18} />,
+        label: <Link to="/seller/activity">Activity</Link>,
+      },
+      {
+        key: "/seller/profile",
+        icon: <MdPersonOutline size={18} />,
+        label: <Link to="/seller/profile">Profile</Link>,
+      },
+    ],
+    [unreadCount],
+  );
   const userMenuItems = [
     {
       key: "profile",
@@ -120,13 +148,7 @@ function SellerLayout() {
       key: "chat-admin",
       label: "Chat with Admin",
       icon: <RiAdminFill />,
-      onClick: () => {
-        if (user) {
-          startChat.mutate({ admin: true });
-        } else {
-          navigate("/auth/login");
-        }
-      },
+      onClick: handleChatWithAdmin,
     },
     {
       key: "logout",
@@ -136,6 +158,25 @@ function SellerLayout() {
       onClick: handleLogout,
     },
   ];
+
+  useEffect(() => {
+    let idleCallbackId;
+    let timeoutId;
+    const start = () => setLoadUnreadCount(true);
+
+    if ("requestIdleCallback" in window) {
+      idleCallbackId = window.requestIdleCallback(start, { timeout: 2500 });
+    } else {
+      timeoutId = window.setTimeout(start, 800);
+    }
+
+    return () => {
+      if (idleCallbackId !== undefined) {
+        window.cancelIdleCallback(idleCallbackId);
+      }
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -210,12 +251,16 @@ function SellerLayout() {
           width={260}
           collapsible
           collapsed={collapsed}
-          onCollapse={(value) => setCollapsed(value)}
-          breakpoint="lg"
           collapsedWidth={isMobile ? 0 : 80}
           trigger={null}
-          className={`fixed left-0 top-0 bottom-0 z-30 border-r border-slate-800 ${isMobile && collapsed ? "-translate-x-full" : "translate-x-0"} transition-transform duration-300`}
-          style={{ position: "fixed", height: "100vh", overflow: "auto" }}
+          className={`fixed left-0 top-0 bottom-0 z-30 border-r border-slate-800 ${
+            isMobile && collapsed ? "-translate-x-full" : "translate-x-0"
+          }`}
+          style={{
+            position: "fixed",
+            height: "100dvh",
+            overflowY: "auto",
+          }}
         >
           <div
             className={`flex items-center ${collapsed ? "justify-center" : "gap-3 px-6"} py-6 mb-2`}
@@ -254,7 +299,6 @@ function SellerLayout() {
           className="flex flex-col flex-1 min-h-screen min-w-0"
           style={{
             marginLeft: isMobile ? 0 : collapsed ? 80 : 260,
-            transition: "all 0.2s",
             background: "var(--workspace-bg)",
           }}
         >
@@ -293,11 +337,7 @@ function SellerLayout() {
               <div className="flex items-center gap-1.5 md:gap-3 shrink-0">
                 <ThemeToggle />
                 <Link to={"/seller/chat"}>
-                  <Badge
-                    count={unreadCount.data}
-                    color="#4f46e5"
-                    offset={[-2, 2]}
-                  >
+                  <Badge count={unreadCount} color="#4f46e5" offset={[-2, 2]}>
                     <MdNotificationsNone
                       size={22}
                       className="text-slate-400 cursor-pointer hover:text-indigo-400 transition-colors"
@@ -311,10 +351,17 @@ function SellerLayout() {
                 >
                   <div className="flex items-center gap-2 cursor-pointer bg-slate-800 hover:bg-slate-700 px-1.5 py-1 rounded-full border border-slate-700 transition-colors">
                     <Avatar
-                      src={user.avatar}
                       size={28}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        flexShrink: 0,
+                      }}
                       className="bg-indigo-600"
-                    />
+                    >
+                      <BsShopWindow />
+                    </Avatar>
+
                     <span className="text-xs font-bold text-slate-200 hidden xl:block pr-1">
                       {user.name}
                     </span>

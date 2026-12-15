@@ -112,7 +112,7 @@ export function useSellerProductStats() {
 export function useSellerOrders(filters) {
   return useQuery({
     queryKey: [...ORDERS_QUERY_KEY, filters],
-    queryFn: () => getSellerOrders(filters),
+    queryFn: ({ signal }) => getSellerOrders(filters, signal),
     staleTime: 1000 * 60 * 2,
     gcTime: 1000 * 60 * 2,
     refetchOnWindowFocus: false,
@@ -122,7 +122,7 @@ export function useSellerOrders(filters) {
 export function useSellerOrderStats() {
   return useQuery({
     queryKey: ORDER_STATS_QUERY_KEY,
-    queryFn: getSellerOrderStats,
+    queryFn: ({ signal }) => getSellerOrderStats(signal),
     staleTime: 1000 * 60 * 2,
     gcTime: 1000 * 60 * 2,
     refetchOnWindowFocus: false,

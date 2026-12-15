@@ -14,6 +14,7 @@ import {
   useSellerMonthlySales,
 } from "../hooks/useSellerDashboard";
 import { notification } from "antd";
+import DeferredRender from "../../../shared/components/deferredRender";
 
 const SellerSalesChart = lazy(() => import("../components/sellerSalesChart"));
 const PriorityQueueTable = lazy(
@@ -56,7 +57,6 @@ function SellerDashboard() {
           </h1>
         </div>
       </header>
-
       <section
         aria-label="Seller performance summary"
         className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 w-full min-w-0"
@@ -97,43 +97,56 @@ function SellerDashboard() {
           icon={<MdWarningAmber size={20} />}
         />
       </section>
-
       <section
         aria-label="Sales and inventory analytics"
         className="flex flex-col lg:flex-row gap-4 md:gap-5 w-full min-w-0"
       >
-        <Suspense
+        <DeferredRender
+          rootMargin="0px"
           fallback={
             <div
-              className="min-h-[360px] min-w-0 flex-[2] animate-pulse rounded-2xl border border-slate-800 p-4"
+              className="min-h-[360px] min-w-0 flex-[2] rounded-2xl border border-slate-800 p-4"
               aria-hidden="true"
             />
           }
         >
-          <div className="min-w-0 flex-[2]">
-            <SellerSalesChart
-              data={chartData}
-              isLoading={monthlySalesQuery.isLoading}
-              isError={monthlySalesQuery.isError}
-            />
-          </div>
-        </Suspense>
+          <Suspense
+            fallback={
+              <div className="min-h-[360px] min-w-0 flex-[2] rounded-2xl border border-slate-800 p-4" />
+            }
+          >
+            <div className="min-w-0 flex-[2]">
+              <SellerSalesChart
+                data={chartData}
+                isLoading={monthlySalesQuery.isLoading}
+                isError={monthlySalesQuery.isError}
+              />
+            </div>
+          </Suspense>
+        </DeferredRender>
+
         <InventoryDonut
           data={inventoryHealthQuery.data}
           isLoading={inventoryHealthQuery.isLoading}
         />
       </section>
-
-      <Suspense
+      <DeferredRender
+        rootMargin="-100px 0px"
         fallback={
           <div
-            className="mt-2 min-h-[420px] animate-pulse rounded-2xl border border-slate-800"
+            className="mt-2 min-h-[420px] rounded-2xl border border-slate-800"
             aria-hidden="true"
           />
         }
       >
-        <PriorityQueueTable />
-      </Suspense>
+        <Suspense
+          fallback={
+            <div className="mt-2 min-h-[420px] rounded-2xl border border-slate-800" />
+          }
+        >
+          <PriorityQueueTable />
+        </Suspense>
+      </DeferredRender>
     </div>
   );
 }

@@ -12,7 +12,7 @@ const INVENTORY_HEALTH_QUERY_KEY = ["seller-dashboard", "inventory-health"];
 export function useSellerDashboard() {
   return useQuery({
     queryKey: DASHBOARD_QUERY_KEY,
-    queryFn: getSellerDashboard,
+    queryFn: ({ signal }) => getSellerDashboard(signal),
     staleTime: 1000 * 60 * 2,
     refetchOnWindowFocus: false,
   });
@@ -21,7 +21,7 @@ export function useSellerDashboard() {
 export function useSellerMonthlySales() {
   return useQuery({
     queryKey: MONTHLY_SALES_QUERY_KEY,
-    queryFn: getSellerMonthlySales,
+    queryFn: ({ signal }) => getSellerMonthlySales(signal),
     staleTime: 1000 * 60 * 2,
     refetchOnWindowFocus: false,
   });
@@ -30,7 +30,7 @@ export function useSellerMonthlySales() {
 export function useSellerInventoryHealth() {
   return useQuery({
     queryKey: INVENTORY_HEALTH_QUERY_KEY,
-    queryFn: getSellerInventoryHealth,
+    queryFn: ({ signal }) => getSellerInventoryHealth(signal),
     staleTime: 1000 * 60 * 2,
     refetchOnWindowFocus: false,
   });

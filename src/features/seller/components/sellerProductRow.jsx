@@ -1,5 +1,9 @@
 import { Checkbox, Tag } from "antd";
-import { formatPrice, getStockStatus } from "../utils/productUtils";
+import {
+  formatPrice,
+  getOptimizedProductImage,
+  getStockStatus,
+} from "../utils/productUtils";
 
 function SellerProductRow({
   product,
@@ -52,10 +56,13 @@ function SellerProductRow({
           <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg border border-slate-600 bg-slate-700 md:h-14 md:w-14">
             {product.image?.url && (
               <img
-                src={product.image.url}
+                src={getOptimizedProductImage(product.image.url, 112)}
                 alt={`${product.name} product`}
+                width="56"
+                height="56"
                 className="h-full w-full object-cover"
                 loading="lazy"
+                decoding="async"
               />
             )}
           </div>

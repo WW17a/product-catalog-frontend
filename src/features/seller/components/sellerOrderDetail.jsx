@@ -1,4 +1,4 @@
-import { Button, Steps, Tag, Tooltip } from "antd";
+import { App, Button, Steps, Tag, Tooltip } from "antd";
 import {
   MdClose,
   MdOutlineCreditCard,
@@ -24,8 +24,10 @@ import { formatDate } from "../../../shared/utils/formatDate";
 import { liveTotal } from "../constants/productConstants";
 import { money } from "../../../shared/utils/currency";
 import { useSelector } from "react-redux";
-import { useStartChat } from "../../chat/hooks/useChat";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { getOptimizedProductImage } from "../utils/productUtils";
 
 function Card({ title, icon, children }) {
   return (
@@ -57,6 +59,9 @@ function SellerOrderDetail({ order, onUpdate, onCancel, isUpdating }) {
   const address = order.shippingAddress;
   const customer = order.customerId;
   const hideItemStatus = isRefundPaymentStatus(order.paymentStatus);
+  const { notification } = App.useApp();
+  const queryClient = useQueryClient();
+  const [isStartingChat, setIsStartingChat] = useState(false);
 
   const blocked =
     order.paymentMethod?.toUpperCase() === "STRIPE" &&
@@ -79,8 +84,32 @@ function SellerOrderDetail({ order, onUpdate, onCancel, isUpdating }) {
   const advanceAll = () =>
     bulkItems.forEach((item) => onUpdate(order._id, item._id, bulk.to));
   const user = useSelector((state) => state.user);
-  const startChat = useStartChat();
   const navigate = useNavigate();
+
+  const handleStartChat = async () => {
+    if (!user) {
+      navigate("/auth/login");
+      return;
+    }
+
+    setIsStartingChat(true);
+    try {
+      const { emit } = await import("../../../shared/utils/socket");
+      const { roomId } = await emit("create_chat", {
+        participantId: customer._id,
+      });
+      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      navigate(`/seller/chat/${roomId}`);
+    } catch (error) {
+      notification.error({
+        title: "Unable to start chat",
+        description: error.message,
+        placement: "bottomRight",
+      });
+    } finally {
+      setIsStartingChat(false);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -167,14 +196,8 @@ function SellerOrderDetail({ order, onUpdate, onCancel, isUpdating }) {
           <Button
             type="primary"
             icon={<MdOutlineMessage />}
-            loading={startChat.isPending}
-            onClick={() =>
-              user
-                ? startChat.mutate({
-                    participantId: customer._id,
-                  })
-                : navigate("/auth/login")
-            }
+            loading={isStartingChat}
+            onClick={handleStartChat}
             className="bg-indigo-700! mt-3 w-full"
           >
             Send Direct Message
@@ -237,8 +260,15 @@ function SellerOrderDetail({ order, onUpdate, onCancel, isUpdating }) {
                 <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-slate-100">
                   {item.productId?.image?.url && (
                     <img
-                      src={item.productId.image.url}
+                      src={getOptimizedProductImage(
+                        item.productId.image.url,
+                        128,
+                      )}
                       alt={item.name}
+                      width="64"
+                      height="64"
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   )}

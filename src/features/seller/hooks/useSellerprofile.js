@@ -8,7 +8,8 @@ import {
 export const useGetSellerProfile = () =>
   useQuery({
     queryKey: ["seller-profile"],
-    queryFn: getSellerProfile,
+    queryFn: ({ signal }) => getSellerProfile(signal),
+    staleTime: 2 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
 

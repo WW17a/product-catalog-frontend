@@ -25,3 +25,12 @@ export const getStockStatus = (stock) => {
       "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
   };
 };
+
+export const getOptimizedProductImage = (url, width = 160, height = width) => {
+  if (!url) return "";
+
+  return url.replace(
+    "/upload/",
+    `/upload/f_auto,q_auto,w_${width},h_${height},c_fill/`,
+  );
+};
