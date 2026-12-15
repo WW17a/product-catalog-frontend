@@ -14,9 +14,8 @@ import {
   getTopCategories,
 } from "../api/api";
 
-const RevenueChart = lazy(() => import("../components/revenueChart"));
 const RecentOrder = lazy(() => import("../components/recentOrder"));
-
+import RevenueChart from "../components/revenueChart";
 const CATEGORY_COLORS = ["#2e1fb0", "#6d3df0", "#8b5cf6", "#c4b5fd"];
 const QUERY_OPTS = { refetchOnWindowFocus: false, staleTime: 30 * 1000 };
 const ORDERS_PARAMS = { page: 1, limit: 10 };
@@ -125,9 +124,7 @@ function AdminDashboard() {
 
       <div className="mt-8 grid w-full grid-cols-1 gap-4 xl:mt-10 xl:grid-cols-4 xl:gap-3">
         <div className="min-w-0 xl:col-span-3">
-          <Suspense fallback={<Skeleton className="h-[26rem]" />}>
-            <RevenueChart data={revenue} isLoading={revenueQuery.isLoading} />
-          </Suspense>
+          <RevenueChart data={revenue} isLoading={revenueQuery.isLoading} />
         </div>
         <TopSelling
           categories={categoryData}
