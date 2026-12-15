@@ -241,6 +241,10 @@ function LandingPage() {
               <img
                 src={featured.image}
                 alt={featured.name}
+                width="48"
+                height="48"
+                loading="lazy"
+                decoding="async"
                 className="size-12 rounded-lg bg-slate-100 object-cover"
               />
               <div className="pr-4">

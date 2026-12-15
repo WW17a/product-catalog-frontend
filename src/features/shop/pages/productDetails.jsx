@@ -24,6 +24,37 @@ import { addItem } from "../../../app/store/cart/cart";
 import { useStartChat } from "../../chat/hooks/useChat";
 import RichContent from "../../../shared/components/RichContent";
 
+const PRODUCT_IMAGE_WIDTHS = [480, 800, 1200];
+
+const isCloudinaryImage = (imageUrl) => {
+  try {
+    const url = new URL(imageUrl);
+    return (
+      (url.hostname === "cloudinary.com" ||
+        url.hostname.endsWith(".cloudinary.com")) &&
+      url.pathname.includes("/image/upload/")
+    );
+  } catch {
+    return false;
+  }
+};
+
+const getProductImageUrl = (imageUrl, width) => {
+  if (!imageUrl) return undefined;
+  if (!isCloudinaryImage(imageUrl)) return imageUrl;
+
+  try {
+    const url = new URL(imageUrl);
+    url.pathname = url.pathname.replace(
+      "/image/upload/",
+      `/image/upload/f_auto,q_auto,w_${width},c_limit/`,
+    );
+    return url.toString();
+  } catch {
+    return imageUrl;
+  }
+};
+
 function ProductDetail() {
   const { id } = useParams();
   const [quantity, setQuantity] = useState(1);
@@ -169,7 +200,9 @@ function ProductDetail() {
         <title>{product.name} | Aura Store</title>
         <meta
           name="description"
-          content={(product.description || `Shop ${product.name} at Aura Store.`)
+          content={(
+            product.description || `Shop ${product.name} at Aura Store.`
+          )
             .replace(/<[^>]*>/g, " ")
             .slice(0, 160)}
         />
@@ -180,8 +213,22 @@ function ProductDetail() {
           <div className="relative aspect-square-4/5 overflow-hidden rounded-2xl bg-slate-100 lg:sticky lg:top-24 lg:self-start">
             {product.image?.url ? (
               <img
-                src={product.image.url}
+                src={getProductImageUrl(product.image.url, 800)}
+                srcSet={
+                  isCloudinaryImage(product.image.url)
+                    ? PRODUCT_IMAGE_WIDTHS.map(
+                        (width) =>
+                          `${getProductImageUrl(product.image.url, width)} ${width}w`,
+                      ).join(", ")
+                    : undefined
+                }
+                sizes="(max-width: 1023px) 100vw, 50vw"
                 alt={product.name}
+                width="800"
+                height="1000"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="h-full w-full object-contain"
               />
             ) : (
@@ -243,7 +290,11 @@ function ProductDetail() {
                 <p className="m-0 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                   Options
                 </p>
-                <div role="group" aria-label="Choose a product option" className="mt-2 flex flex-wrap gap-3">
+                <div
+                  role="group"
+                  aria-label="Choose a product option"
+                  className="mt-2 flex flex-wrap gap-3"
+                >
                   {sizes.map((size, i) => {
                     const label = typeof size === "string" ? size : size.label;
                     return (
@@ -270,7 +321,11 @@ function ProductDetail() {
               <p className="m-0 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                 Quantity
               </p>
-              <div role="group" aria-label="Quantity" className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 p-1 ring-1 ring-indigo-100">
+              <div
+                role="group"
+                aria-label="Quantity"
+                className="inline-flex items-center gap-1 rounded-xl bg-indigo-50 p-1 ring-1 ring-indigo-100"
+              >
                 <button
                   type="button"
                   aria-label="Decrease quantity"
@@ -280,7 +335,10 @@ function ProductDetail() {
                 >
                   <MdRemove />
                 </button>
-                <span className="w-9 text-center text-sm font-semibold" aria-live="polite">
+                <span
+                  className="w-9 text-center text-sm font-semibold"
+                  aria-live="polite"
+                >
                   {quantity}
                 </span>
                 <button
@@ -300,7 +358,11 @@ function ProductDetail() {
             </div>
             {(!sizes.length || selectedSizeValue) && (
               <div className="mt-3 flex justify-end">
-                <span role="status" aria-live="polite" className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100">
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-100"
+                >
                   In cart: {cartItemCount}
                 </span>
               </div>
