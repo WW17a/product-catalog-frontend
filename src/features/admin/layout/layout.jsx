@@ -38,8 +38,9 @@ import { AiOutlineAudit } from "react-icons/ai";
 const { Sider, Content } = Layout;
 
 function AdminLayout() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1024);
+
+  const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1024);
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -143,11 +144,14 @@ function AdminLayout() {
   useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth < 1024;
+
       setIsMobile(mobile);
+
       if (mobile) setCollapsed(true);
     };
-    handleResize();
+
     window.addEventListener("resize", handleResize);
+
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
@@ -258,7 +262,7 @@ function AdminLayout() {
           className="flex flex-col flex-1 min-h-screen min-w-0"
           style={{
             marginLeft: isMobile ? 0 : collapsed ? 80 : 260,
-            transition: "all 0.2s",
+            transition: "margin-left 0.2s ease",
             background: "var(--workspace-bg)",
           }}
         >
