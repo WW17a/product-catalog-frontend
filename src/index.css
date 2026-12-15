@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap");
-@import "tailwindcss";
 
+@import "tailwindcss";
 :root {
   --text: #667085;
   --text-h: #172033;
@@ -34,6 +34,13 @@
   @media (max-width: 1024px) {
     font-size: 16px;
   }
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
 }
 
 [data-theme="dark"] {
