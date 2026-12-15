@@ -4,6 +4,7 @@ export default function DeferredRender({
   children,
   fallback,
   rootMargin = "300px",
+  className,
 }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
@@ -31,5 +32,9 @@ export default function DeferredRender({
     return () => observer.disconnect();
   }, [rootMargin]);
 
-  return <div ref={ref}>{visible ? children : fallback}</div>;
+  return (
+    <div ref={ref} className={className}>
+      {visible ? children : fallback}
+    </div>
+  );
 }

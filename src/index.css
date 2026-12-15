@@ -107,6 +107,20 @@ body {
   box-shadow: var(--shadow);
 }
 
+.chat-conversation-list .conversation-initials,
+.chat-conversation-list .conversation-recipient-name {
+  color: #000 !important;
+}
+
+/* Keep the navbar search from drawing Ant Design's extra inner focus box. */
+.theme-navbar .navbar-search-input.ant-input-affix-wrapper:focus,
+.theme-navbar .navbar-search-input.ant-input-affix-wrapper:focus-within,
+.theme-navbar .navbar-search-input.ant-input-affix-wrapper-focused {
+  outline: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
 .theme-heading {
   color: var(--text-h) !important;
 }

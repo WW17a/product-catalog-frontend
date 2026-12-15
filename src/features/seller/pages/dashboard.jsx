@@ -103,19 +103,20 @@ function SellerDashboard() {
       >
         <DeferredRender
           rootMargin="0px"
+          className="w-full min-w-0 lg:flex-[2]"
           fallback={
             <div
-              className="min-h-[360px] min-w-0 flex-[2] rounded-2xl border border-slate-800 p-4"
+              className="min-h-[360px] min-w-0 w-full rounded-2xl border border-slate-800 p-4"
               aria-hidden="true"
             />
           }
         >
           <Suspense
             fallback={
-              <div className="min-h-[360px] min-w-0 flex-[2] rounded-2xl border border-slate-800 p-4" />
+              <div className="min-h-[360px] min-w-0 w-full rounded-2xl border border-slate-800 p-4" />
             }
           >
-            <div className="min-w-0 flex-[2]">
+            <div className="min-w-0 w-full">
               <SellerSalesChart
                 data={chartData}
                 isLoading={monthlySalesQuery.isLoading}

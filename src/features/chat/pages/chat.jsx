@@ -488,8 +488,7 @@ function Chat() {
         tabIndex={0}
         onClick={() => navigate(`${base}/${conversation.roomId}`)}
         onKeyDown={(event) =>
-          event.key === "Enter" &&
-          navigate(`${base}/${conversation.roomId}`)
+          event.key === "Enter" && navigate(`${base}/${conversation.roomId}`)
         }
         className="cursor-pointer"
         aria-current={activeConversation ? "page" : undefined}
@@ -506,7 +505,7 @@ function Chat() {
       {isSellerPage && <h1 className="sr-only">Messages</h1>}
       <aside
         aria-label={isSellerPage ? "Conversation inbox" : undefined}
-        className={`min-h-0 w-full shrink-0 flex-col lg:flex lg:w-88 ${
+        className={`chat-conversation-list min-h-0 w-full shrink-0 flex-col lg:flex lg:w-88 ${
           id ? "hidden" : "flex"
         }`}
       >

@@ -231,6 +231,7 @@ function NavBar() {
         <Input
           aria-label="Search products"
           variant="borderless"
+          className="navbar-search-input"
           style={{ boxShadow: "none", outline: "none" }}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -333,6 +334,7 @@ function NavBar() {
         <Input
           value={query}
           aria-label="Search products"
+          className="navbar-search-input"
           onChange={(e) => setQuery(e.target.value)}
           onPressEnter={handleSearch}
           placeholder="Search products..."
