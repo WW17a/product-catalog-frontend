@@ -13,12 +13,12 @@ function InboxItem({ active, unread, name, role }) {
             : "border-transparent bg-gray-50 hover:bg-indigo-50"
       }`}
     >
-      <div className="rounded-full shrink-0 bg-gray-200 h-10 w-10 flex items-center justify-center text-xs font-semibold">
+      <div className="conversation-initials rounded-full shrink-0 bg-gray-200 h-10 w-10 flex items-center justify-center text-xs font-semibold">
         {initials(name)}
       </div>
       <div className=" flex flex-col items-center ">
         <div className="text-sm   ">
-          <h2 className="font-semibold">{name}</h2>
+          <h2 className="conversation-recipient-name font-semibold">{name}</h2>
           <CustomTag
             color={"#E0E7FF"}
             className={" rounded-xl! px-2! text-[11px]! "}
